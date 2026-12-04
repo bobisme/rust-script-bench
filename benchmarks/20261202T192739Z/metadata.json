@@ -1,0 +1,20 @@
+{
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    17
+  ],
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "profile": "release",
+  "samples_per_process_per_mode": 25,
+  "rounds": 6,
+  "run_order": "Each round rotates the six engines left by one position.",
+  "summary": "The median of the process-level medians for each workload and mode.",
+  "locks_sha256": {
+    "lua": "61d54d836d552b6b14e4bb491c9f47b4bddf0a4cfa534372f1f34f542fc37844",
+    "scheme": "22a05e1c4113b5d3ea388731430811f2cff133e6b74e06af2c34271b71958af2",
+    "starlark": "298fecbf4ca1ee2f84e5cc50b39e404350cfee199ebadfcd0fe9c735e7cac469",
+    "wren": "ea148799abde34636c51154f6e8b4ecdc1702e6404dbd5f7e9638edd21980dbd",
+    "quickjs": "42e8decb1227d857fc6c0cdffd70bfaf15d5f85e94bac8e84d002fbee9902e37",
+    "rhai": "d0aab48720933bf2feddd3a488b5797009294861fb9978046d313e6ed59f5811"
+  }
+}

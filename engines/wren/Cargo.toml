@@ -1,0 +1,10 @@
+[package]
+name = "script-bench-wren"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+script-bench = { path = "../.." }
+wrenlet-sys = "=0.1.0"

@@ -1,0 +1,41 @@
+{
+  "recovered_by_model_language": {
+    "gpt-6-luna": {
+      "rhai": [
+        2,
+        3
+      ],
+      "scheme-engines": [
+        6,
+        10
+      ],
+      "starlark": [
+        2,
+        2
+      ]
+    },
+    "haiku": {
+      "rhai": [
+        2,
+        2
+      ],
+      "scheme-engines": [
+        1,
+        1
+      ],
+      "starlark": [
+        4,
+        4
+      ],
+      "lua-engines": [
+        1,
+        1
+      ]
+    }
+  },
+  "engine_checks_passed": 1113,
+  "engine_checks_total": 1539,
+  "trials": 23,
+  "successful_repairs": 18,
+  "wrapped_responses": 6
+}

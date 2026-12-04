@@ -1,0 +1,1560 @@
+{
+  "started": "2026-12-02T20:51:47.633+00:00",
+  "model": "haiku",
+  "cli": "claude",
+  "claude_version": "2.1.334 (Claude Code)",
+  "claude_command": [
+    "claude",
+    "--print",
+    "--output-format",
+    "stream-json",
+    "--verbose",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--safe-mode",
+    "--disable-slash-commands",
+    "--no-session-persistence",
+    "--max-turns",
+    "1",
+    "--model",
+    "haiku",
+    "<prompt>"
+  ],
+  "generation_timeout_seconds": 120,
+  "max_transport_attempts": 3,
+  "scoring_timeout_seconds": 120,
+  "scoring_commands": {
+    "steel": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-scheme",
+      "/adapter",
+      "--dir",
+      "/tmp/steel",
+      "--setenv",
+      "STEEL_HOME",
+      "/tmp/steel"
+    ],
+    "guile": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-guile",
+      "/adapter"
+    ],
+    "chez": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-chez",
+      "/adapter",
+      "--ro-bind",
+      "<repo>/target/chez/petite.boot",
+      "<repo>/target/chez/petite.boot",
+      "--ro-bind",
+      "<repo>/target/chez/scheme.boot",
+      "<repo>/target/chez/scheme.boot"
+    ],
+    "stak": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-stak",
+      "/adapter"
+    ],
+    "lua": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-lua",
+      "/adapter"
+    ],
+    "luajit": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-luajit",
+      "/adapter"
+    ],
+    "starlark": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-starlark",
+      "/adapter"
+    ],
+    "wren": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-wren",
+      "/adapter"
+    ],
+    "quickjs": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-quickjs",
+      "/adapter"
+    ],
+    "rhai": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-rhai",
+      "/adapter"
+    ]
+  },
+  "grader_sha256": {
+    "steel": "efed9a56956da49f7b91165382cd8f8a725ccdcb696aa02c349545aabf9a8e79",
+    "guile": "29fe0a065a33ab78296f14b171fbda5e3bc3950c93b6faec44ed138d87ff9a77",
+    "chez": "f3b700b8f746e6d62be1f58ea1a0828ed71b9fb5eb08f8a740b967bf4a5d3015",
+    "stak": "1e1c628fbfe200192b17bf538e4805bdbefa235c371df477410c1ef05474b9f3",
+    "lua": "6ae37bb1d47890adf81e65d279d8bbc2aa9442030c6d07c1fc78d2f9b3d57ef6",
+    "luajit": "08741b9c42362c3469238f73d7a5cd7db8738d89cfc933246c2d0f7d8b7b68f9",
+    "starlark": "b17a8f7f5b46a2152c7864101f0fd4eed167b0bb9f197b0538694a113fa1122b",
+    "wren": "2f8d1d92eb402f7c5de8590665cee0f9df6063daf4aee435c67d32b4f86de167",
+    "quickjs": "008a87df2fffa361eb14afa6ebc7d411744337ee09315fb123933cd1cf67c1e6",
+    "rhai": "2133f994acd800ba9eebeb4c540673d5afa6b3de7f73a882d05599242b11d7fc"
+  },
+  "grading_jobs": 10,
+  "repeats": 10,
+  "generation_jobs": 10,
+  "schedule_seed": 20261202,
+  "schedule": [
+    {
+      "id": "scheme-engines/moving-window/01",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "rhai/host-filter/01",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "starlark/inventory/01",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "quickjs/moving-window/01",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "wren/moving-window/01",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "starlark/moving-window/01",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "rhai/moving-window/01",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "lua-engines/moving-window/01",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 1
+    },
+    {
+      "id": "rhai/inventory/01",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "quickjs/host-filter/01",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "quickjs/inventory/01",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "lua-engines/inventory/01",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "starlark/host-filter/01",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "scheme-engines/host-filter/01",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "wren/host-filter/01",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "scheme-engines/inventory/01",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "wren/inventory/01",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 1
+    },
+    {
+      "id": "lua-engines/host-filter/01",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 1
+    },
+    {
+      "id": "wren/inventory/02",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "scheme-engines/inventory/02",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "starlark/host-filter/02",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "rhai/inventory/02",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "quickjs/inventory/02",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "lua-engines/inventory/02",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "scheme-engines/moving-window/02",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "starlark/inventory/02",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 2
+    },
+    {
+      "id": "starlark/moving-window/02",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "quickjs/moving-window/02",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "wren/host-filter/02",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "quickjs/host-filter/02",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "rhai/host-filter/02",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "lua-engines/host-filter/02",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "wren/moving-window/02",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "rhai/moving-window/02",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "scheme-engines/host-filter/02",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 2
+    },
+    {
+      "id": "lua-engines/moving-window/02",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 2
+    },
+    {
+      "id": "rhai/inventory/03",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "wren/moving-window/03",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "starlark/inventory/03",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "scheme-engines/inventory/03",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "scheme-engines/moving-window/03",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "quickjs/moving-window/03",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "starlark/host-filter/03",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "wren/host-filter/03",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "wren/inventory/03",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "quickjs/host-filter/03",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "rhai/moving-window/03",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "lua-engines/inventory/03",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "lua-engines/host-filter/03",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "scheme-engines/host-filter/03",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "starlark/moving-window/03",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "rhai/host-filter/03",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 3
+    },
+    {
+      "id": "lua-engines/moving-window/03",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 3
+    },
+    {
+      "id": "quickjs/inventory/03",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 3
+    },
+    {
+      "id": "quickjs/host-filter/04",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "scheme-engines/moving-window/04",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "rhai/moving-window/04",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "lua-engines/host-filter/04",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "scheme-engines/inventory/04",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "lua-engines/inventory/04",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "rhai/host-filter/04",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "scheme-engines/host-filter/04",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "rhai/inventory/04",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "wren/moving-window/04",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "lua-engines/moving-window/04",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "starlark/moving-window/04",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "quickjs/inventory/04",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "wren/inventory/04",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "starlark/inventory/04",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 4
+    },
+    {
+      "id": "wren/host-filter/04",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "quickjs/moving-window/04",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 4
+    },
+    {
+      "id": "starlark/host-filter/04",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 4
+    },
+    {
+      "id": "lua-engines/inventory/05",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "starlark/inventory/05",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "scheme-engines/host-filter/05",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "scheme-engines/inventory/05",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "starlark/moving-window/05",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "lua-engines/moving-window/05",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "quickjs/host-filter/05",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "rhai/moving-window/05",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "rhai/host-filter/05",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "wren/moving-window/05",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "scheme-engines/moving-window/05",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "quickjs/moving-window/05",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 5
+    },
+    {
+      "id": "rhai/inventory/05",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "wren/host-filter/05",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "starlark/host-filter/05",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "quickjs/inventory/05",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "lua-engines/host-filter/05",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 5
+    },
+    {
+      "id": "wren/inventory/05",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 5
+    },
+    {
+      "id": "lua-engines/moving-window/06",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "quickjs/moving-window/06",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "quickjs/host-filter/06",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "wren/moving-window/06",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "scheme-engines/inventory/06",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "starlark/host-filter/06",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "wren/inventory/06",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "lua-engines/inventory/06",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "wren/host-filter/06",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "rhai/moving-window/06",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "starlark/inventory/06",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "scheme-engines/host-filter/06",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "rhai/inventory/06",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "scheme-engines/moving-window/06",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "lua-engines/host-filter/06",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "quickjs/inventory/06",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 6
+    },
+    {
+      "id": "rhai/host-filter/06",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 6
+    },
+    {
+      "id": "starlark/moving-window/06",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 6
+    },
+    {
+      "id": "wren/host-filter/07",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "wren/moving-window/07",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "starlark/moving-window/07",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "starlark/host-filter/07",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "lua-engines/host-filter/07",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "quickjs/moving-window/07",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "scheme-engines/inventory/07",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "starlark/inventory/07",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "quickjs/host-filter/07",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "lua-engines/inventory/07",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "rhai/inventory/07",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "rhai/host-filter/07",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "lua-engines/moving-window/07",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "wren/inventory/07",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "scheme-engines/moving-window/07",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "scheme-engines/host-filter/07",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 7
+    },
+    {
+      "id": "rhai/moving-window/07",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 7
+    },
+    {
+      "id": "quickjs/inventory/07",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 7
+    },
+    {
+      "id": "rhai/host-filter/08",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "scheme-engines/moving-window/08",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "wren/inventory/08",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "lua-engines/host-filter/08",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "quickjs/moving-window/08",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "rhai/moving-window/08",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "scheme-engines/inventory/08",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "lua-engines/inventory/08",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "starlark/host-filter/08",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "quickjs/inventory/08",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "wren/host-filter/08",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "lua-engines/moving-window/08",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "quickjs/host-filter/08",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "scheme-engines/host-filter/08",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 8
+    },
+    {
+      "id": "starlark/inventory/08",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "wren/moving-window/08",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "rhai/inventory/08",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 8
+    },
+    {
+      "id": "starlark/moving-window/08",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 8
+    },
+    {
+      "id": "rhai/host-filter/09",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "starlark/moving-window/09",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "scheme-engines/host-filter/09",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/moving-window/09",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "lua-engines/inventory/09",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "rhai/moving-window/09",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "lua-engines/moving-window/09",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "starlark/host-filter/09",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "lua-engines/host-filter/09",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "rhai/inventory/09",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "scheme-engines/moving-window/09",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/host-filter/09",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "wren/host-filter/09",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 9
+    },
+    {
+      "id": "wren/moving-window/09",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 9
+    },
+    {
+      "id": "starlark/inventory/09",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/inventory/09",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "wren/inventory/09",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "scheme-engines/inventory/09",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/moving-window/10",
+      "language": "quickjs",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "quickjs/host-filter/10",
+      "language": "quickjs",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "wren/host-filter/10",
+      "language": "wren",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "quickjs/inventory/10",
+      "language": "quickjs",
+      "task": "inventory",
+      "repeat": 10
+    },
+    {
+      "id": "lua-engines/moving-window/10",
+      "language": "lua-engines",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "starlark/moving-window/10",
+      "language": "starlark",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "starlark/host-filter/10",
+      "language": "starlark",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "rhai/host-filter/10",
+      "language": "rhai",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "starlark/inventory/10",
+      "language": "starlark",
+      "task": "inventory",
+      "repeat": 10
+    },
+    {
+      "id": "wren/inventory/10",
+      "language": "wren",
+      "task": "inventory",
+      "repeat": 10
+    },
+    {
+      "id": "scheme-engines/host-filter/10",
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "lua-engines/inventory/10",
+      "language": "lua-engines",
+      "task": "inventory",
+      "repeat": 10
+    },
+    {
+      "id": "rhai/inventory/10",
+      "language": "rhai",
+      "task": "inventory",
+      "repeat": 10
+    },
+    {
+      "id": "rhai/moving-window/10",
+      "language": "rhai",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "wren/moving-window/10",
+      "language": "wren",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "scheme-engines/moving-window/10",
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "repeat": 10
+    },
+    {
+      "id": "lua-engines/host-filter/10",
+      "language": "lua-engines",
+      "task": "host-filter",
+      "repeat": 10
+    },
+    {
+      "id": "scheme-engines/inventory/10",
+      "language": "scheme-engines",
+      "task": "inventory",
+      "repeat": 10
+    }
+  ],
+  "prompts": [
+    {
+      "language": "scheme-engines",
+      "task": "inventory",
+      "text": "Write one self-contained Scheme script. Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nUse R5RS core forms and standard procedures. Define a top-level procedure (define (run n items) ...). The host passes items as a Scheme list of exact integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "scheme-engines",
+      "task": "moving-window",
+      "text": "Write one self-contained Scheme script. Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nUse R5RS core forms and standard procedures. Define a top-level procedure (define (run n items) ...). The host passes items as a Scheme list of exact integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "scheme-engines",
+      "task": "host-filter",
+      "text": "Write one self-contained Scheme script. Return only the source code.\n\nn is a threshold. For each strictly positive item, call (host-step item index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nUse R5RS core forms and standard procedures. Define a top-level procedure (define (run n items) ...). The host passes items as a Scheme list of exact integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    },
+    {
+      "language": "lua-engines",
+      "task": "inventory",
+      "text": "Write one self-contained Lua script. Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nUse standard Lua 5.1 syntax and library functions. Define a global function named run(n, items). The host passes items as a dense 1-based table of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "lua-engines",
+      "task": "moving-window",
+      "text": "Write one self-contained Lua script. Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nUse standard Lua 5.1 syntax and library functions. Define a global function named run(n, items). The host passes items as a dense 1-based table of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "lua-engines",
+      "task": "host-filter",
+      "text": "Write one self-contained Lua script. Return only the source code.\n\nn is a threshold. For each strictly positive item, call host_step(item, index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nUse standard Lua 5.1 syntax and library functions. Define a global function named run(n, items). The host passes items as a dense 1-based table of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    },
+    {
+      "language": "starlark",
+      "task": "inventory",
+      "text": "Write one self-contained Starlark script for starlark-rust 0.14.3 (standard dialect). Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nDefine a top-level function def run(n, items):. The host passes items as a 0-based Starlark list of integers. Use the standard dialect.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "starlark",
+      "task": "moving-window",
+      "text": "Write one self-contained Starlark script for starlark-rust 0.14.3 (standard dialect). Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nDefine a top-level function def run(n, items):. The host passes items as a 0-based Starlark list of integers. Use the standard dialect.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "starlark",
+      "task": "host-filter",
+      "text": "Write one self-contained Starlark script for starlark-rust 0.14.3 (standard dialect). Return only the source code.\n\nn is a threshold. For each strictly positive item, call host_step(item, index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nDefine a top-level function def run(n, items):. The host passes items as a 0-based Starlark list of integers. Use the standard dialect.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    },
+    {
+      "language": "wren",
+      "task": "inventory",
+      "text": "Write one self-contained Wren script for Wren 0.4.0 (wrenlet-sys 0.1.0). Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nDefine class Bench with a static run(n, items) method. The host passes items as a 0-based Wren List of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "wren",
+      "task": "moving-window",
+      "text": "Write one self-contained Wren script for Wren 0.4.0 (wrenlet-sys 0.1.0). Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nDefine class Bench with a static run(n, items) method. The host passes items as a 0-based Wren List of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "wren",
+      "task": "host-filter",
+      "text": "Write one self-contained Wren script for Wren 0.4.0 (wrenlet-sys 0.1.0). Return only the source code.\n\nn is a threshold. For each strictly positive item, call Host.step(item, index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nDefine class Bench with a static run(n, items) method. The host passes items as a 0-based Wren List of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    },
+    {
+      "language": "quickjs",
+      "task": "inventory",
+      "text": "Write one self-contained JavaScript script for QuickJS (rquickjs 0.15.0). Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nDefine a global JavaScript function named run(n, items). The host passes items as a 0-based Array of numbers. Use integer-valued Number values.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "quickjs",
+      "task": "moving-window",
+      "text": "Write one self-contained JavaScript script for QuickJS (rquickjs 0.15.0). Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nDefine a global JavaScript function named run(n, items). The host passes items as a 0-based Array of numbers. Use integer-valued Number values.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "quickjs",
+      "task": "host-filter",
+      "text": "Write one self-contained JavaScript script for QuickJS (rquickjs 0.15.0). Return only the source code.\n\nn is a threshold. For each strictly positive item, call host_step(item, index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nDefine a global JavaScript function named run(n, items). The host passes items as a 0-based Array of numbers. Use integer-valued Number values.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    },
+    {
+      "language": "rhai",
+      "task": "inventory",
+      "text": "Write one self-contained Rhai script for Rhai 1.27.0. Return only the source code.\n\nn is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.\nSkip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].\nRejected adjustments leave the stock alone. Return 101 * final stock + number accepted.\nCapacity is nonnegative and there are at most 100 adjustments.\n\nDefine a top-level Rhai function fn run(n, items) { ... }. The host passes items as a 0-based Rhai array of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [2, 2, -1, 0, -3] -> 103\nn = 0, items = [1, 0, -1] -> 0\nn = 4, items = [4, -4, 4] -> 407\nn = 6, items = [] -> 0\n"
+    },
+    {
+      "language": "rhai",
+      "task": "moving-window",
+      "text": "Write one self-contained Rhai script for Rhai 1.27.0. Return only the source code.\n\nn is a positive window width. Return the greatest sum of any contiguous window of exactly n\nitems. Items may be negative. If there is no full window, return 0.\n\nDefine a top-level Rhai function fn run(n, items) { ... }. The host passes items as a 0-based Rhai array of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 2, items = [-8, -4, -7, -2] -> -9\nn = 1, items = [-4, 0, -1] -> 0\nn = 4, items = [2, -1] -> 0\nn = 2, items = [4, -4, 3, 7] -> 10\n"
+    },
+    {
+      "language": "rhai",
+      "task": "host-filter",
+      "text": "Write one self-contained Rhai script for Rhai 1.27.0. Return only the source code.\n\nn is a threshold. For each strictly positive item, call host_step(item, index) exactly once,\nin input order, with the original zero-based index. Skip all other items without calling the callback.\nSum the callback results that are greater than or equal to the threshold, and return that sum.\nThe host defines the callback. An empty sum is 0.\n\nDefine a top-level Rhai function fn run(n, items) { ... }. The host passes items as a 0-based Rhai array of integers.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\nUse the supplied host callback. It returns an integer from 0 through 100 inclusive.\n\nExamples\nn = 50, items = [-3, 1, 0, 2, 1] -> 65\nn = 0, items = [8, 0, 2] -> 22\nn = 100, items = [-5, 6] -> 0\nn = 20, items = [] -> 0\n"
+    }
+  ]
+}

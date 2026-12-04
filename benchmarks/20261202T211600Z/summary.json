@@ -1,0 +1,631 @@
+{
+  "luna": {
+    "fully_correct_by_language": {
+      "starlark": 10,
+      "quickjs": 10,
+      "rhai": 10,
+      "wren": 9,
+      "scheme-engines": 1,
+      "lua-engines": 8
+    },
+    "fully_correct_by_engine": {
+      "quickjs": 10,
+      "rhai": 10,
+      "wren": 9,
+      "starlark": 10,
+      "lua": 8,
+      "luajit": 8,
+      "steel": 1,
+      "guile": 1,
+      "chez": 1,
+      "stak": 1
+    },
+    "transport_invocations": 60,
+    "unwrapped_fences": 0,
+    "median_cli_seconds": 7.373,
+    "case_outcomes": {
+      "pass": 1594,
+      "load_error": 1080,
+      "wrong_answer": 26
+    },
+    "failures": [
+      {
+        "id": "lua-engines/transfer-ledger/02",
+        "engine": "lua",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "error converting Lua nil to function"
+        }
+      },
+      {
+        "id": "lua-engines/transfer-ledger/02",
+        "engine": "luajit",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "error converting Lua nil to function"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/02",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/02",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/02",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/02",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/03",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/03",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/03",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/03",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/04",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/04",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/04",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/04",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "lua-engines/transfer-ledger/07",
+        "engine": "lua",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "error converting Lua nil to function"
+        }
+      },
+      {
+        "id": "lua-engines/transfer-ledger/07",
+        "engine": "luajit",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "error converting Lua nil to function"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "wren/transfer-ledger/08",
+        "engine": "wren",
+        "outcomes": {
+          "wrong_answer": 26,
+          "pass": 1
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "wrong_answer",
+          "detail": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/06",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/06",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/06",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/06",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/07",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/07",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/07",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/07",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/08",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/08",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/08",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/08",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/09",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/09",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/09",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/09",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/10",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/10",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/10",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/10",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: ) expected\n"
+        }
+      }
+    ]
+  },
+  "haiku": {
+    "fully_correct_by_language": {
+      "quickjs": 10,
+      "rhai": 10,
+      "wren": 10,
+      "scheme-engines": 8,
+      "starlark": 9,
+      "lua-engines": 10
+    },
+    "fully_correct_by_engine": {
+      "wren": 10,
+      "rhai": 10,
+      "quickjs": 10,
+      "starlark": 9,
+      "lua": 10,
+      "luajit": 10,
+      "steel": 8,
+      "guile": 9,
+      "chez": 9,
+      "stak": 9
+    },
+    "transport_invocations": 60,
+    "unwrapped_fences": 60,
+    "median_cli_seconds": 8.322,
+    "case_outcomes": {
+      "pass": 2538,
+      "load_error": 135,
+      "wrong_answer": 27
+    },
+    "failures": [
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "steel",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Error: Parse: Unexpected character: ')'"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "guile",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "Guile exception: misc-error"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "chez",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "extra input after script"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/05",
+        "engine": "stak",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "compile Scheme source: expression expected\n"
+        }
+      },
+      {
+        "id": "starlark/transfer-ledger/10",
+        "engine": "starlark",
+        "outcomes": {
+          "load_error": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "load_error",
+          "detail": "error: Parse error: unexpected symbol '**', expected symbol ')'\n  --> submission.star:17:23\n   |\n17 |     return ((total + 2**31) % 2**32) - 2**31\n   |                       ^^\n   |\n"
+        }
+      },
+      {
+        "id": "scheme-engines/transfer-ledger/06",
+        "engine": "steel",
+        "outcomes": {
+          "wrong_answer": 27
+        },
+        "first_failure": {
+          "case": 1,
+          "status": "wrong_answer",
+          "detail": "result differs from oracle"
+        }
+      }
+    ]
+  }
+}

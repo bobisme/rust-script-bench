@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -eu
+
+usage() {
+    printf '%s\n' 'Usage: ./script-bench <engine> <bench|prompt|score|footprint> [args]' \
+        '       ./script-bench <all|scheme-engines|lua-engines> <bench|footprint> [args]' \
+        '       ./script-bench <scheme-engines|lua-engines> prompt TASK' \
+        '       ./script-bench <scheme-engines|lua-engines> score TASK SCRIPT [args]' \
+        'Engines: lua, luajit, steel (scheme), guile, chez, stak, starlark, wren, quickjs, rhai.' \
+        'Run an engine with --help for command details.'
+}
+
+if [[ $# -eq 0 || $1 == -h || $1 == --help ]]; then
+    usage
+    exit 0
+fi
+
+engine=$1
+shift
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$root/target}"
+if [[ -z ${CHEZ_SCHEME_DIR:-} && -f $root/target/chez/libkernel.a ]]; then
+    export CHEZ_SCHEME_DIR="$root/target/chez"
+fi
+
+run_engine() {
+    local selected=$1
+    shift
+    if [[ $selected == steel ]]; then
+        selected=scheme
+    fi
+    cargo run --quiet --release --locked --manifest-path "$root/engines/$selected/Cargo.toml" -- "$@"
+}
+
+case "$engine" in
+    scheme) selected_engines=(steel) ;;
+    lua|luajit|steel|guile|chez|stak|starlark|wren|quickjs|rhai) selected_engines=("$engine") ;;
+    all) selected_engines=(lua luajit steel guile chez stak starlark wren quickjs rhai) ;;
+    scheme-engines) selected_engines=(steel guile chez stak) ;;
+    lua-engines) selected_engines=(lua luajit) ;;
+    *) usage >&2; exit 2 ;;
+esac
+
+if [[ ${1:-} == footprint ]]; then
+    shift
+    exec python3 "$root/tools/footprint.py" --root "$root" "$@" -- "${selected_engines[@]}"
+fi
+
+if [[ ${#selected_engines[@]} -eq 1 ]]; then
+    run_engine "${selected_engines[0]}" "$@"
+    exit
+fi
+
+case "${1:-}" in
+    bench) ;;
+    prompt|score)
+        if [[ $engine == all ]]; then
+            usage >&2
+            exit 2
+        fi
+        if [[ $1 == prompt ]]; then
+            run_engine "${selected_engines[0]}" "$@" --portable
+            exit
+        fi
+        if [[ ${2:-} == --help || ${2:-} == -h ]]; then
+            run_engine "${selected_engines[0]}" "$@"
+            exit
+        fi
+        if [[ $# -lt 3 ]]; then
+            usage >&2
+            exit 2
+        fi
+        snapshot=$(mktemp)
+        trap 'rm -f -- "$snapshot"' EXIT
+        cp -- "$3" "$snapshot"
+        set -- score "$2" "$snapshot" "${@:4}"
+        ;;
+    *) usage >&2; exit 2 ;;
+esac
+failed=0
+for selected in "${selected_engines[@]}"; do
+    if ! run_engine "$selected" "$@"; then
+        printf 'Benchmark failed for %s\n' "$selected" >&2
+        failed=1
+    fi
+done
+exit "$failed"

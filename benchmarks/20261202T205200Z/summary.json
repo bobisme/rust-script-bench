@@ -1,0 +1,223 @@
+{
+  "reported_model": "claude-haiku-5-5",
+  "generation_completed": "2026-12-02T20:53:32.085000+00:00",
+  "submitted": 180,
+  "engine_grades": 300,
+  "transport_invocations": 180,
+  "unwrapped_fences": 169,
+  "trial_median_seconds": 5.338,
+  "usage": {
+    "input_tokens": 360,
+    "cache_creation_input_tokens": 95720,
+    "cache_read_input_tokens": 515855,
+    "output_tokens": 141865,
+    "thinking_tokens": 114896
+  },
+  "fully_correct_by_engine": {
+    "quickjs": {
+      "moving-window": 10,
+      "all": 30,
+      "host-filter": 10,
+      "inventory": 10
+    },
+    "wren": {
+      "moving-window": 10,
+      "all": 30,
+      "host-filter": 10,
+      "inventory": 10
+    },
+    "rhai": {
+      "moving-window": 9,
+      "all": 28,
+      "host-filter": 10,
+      "inventory": 9
+    },
+    "lua": {
+      "moving-window": 10,
+      "all": 29,
+      "inventory": 9,
+      "host-filter": 10
+    },
+    "luajit": {
+      "moving-window": 10,
+      "all": 29,
+      "inventory": 9,
+      "host-filter": 10
+    },
+    "starlark": {
+      "moving-window": 6,
+      "all": 26,
+      "inventory": 10,
+      "host-filter": 10
+    },
+    "steel": {
+      "inventory": 10,
+      "all": 29,
+      "moving-window": 9,
+      "host-filter": 10
+    },
+    "guile": {
+      "inventory": 10,
+      "all": 30,
+      "moving-window": 10,
+      "host-filter": 10
+    },
+    "chez": {
+      "inventory": 10,
+      "all": 30,
+      "moving-window": 10,
+      "host-filter": 10
+    },
+    "stak": {
+      "inventory": 10,
+      "all": 30,
+      "moving-window": 10,
+      "host-filter": 10
+    }
+  },
+  "fully_correct_by_language_all_engines": {
+    "quickjs": {
+      "host-filter": 10,
+      "all": 30,
+      "moving-window": 10,
+      "inventory": 10
+    },
+    "rhai": {
+      "inventory": 9,
+      "all": 28,
+      "moving-window": 9,
+      "host-filter": 10
+    },
+    "lua-engines": {
+      "moving-window": 10,
+      "all": 29,
+      "inventory": 9,
+      "host-filter": 10
+    },
+    "starlark": {
+      "moving-window": 6,
+      "all": 26,
+      "inventory": 10,
+      "host-filter": 10
+    },
+    "wren": {
+      "moving-window": 10,
+      "all": 30,
+      "host-filter": 10,
+      "inventory": 10
+    },
+    "scheme-engines": {
+      "moving-window": 9,
+      "all": 29,
+      "host-filter": 10,
+      "inventory": 10
+    }
+  },
+  "case_outcomes": {
+    "pass": 7877,
+    "load_error": 162,
+    "runtime_error": 61
+  },
+  "engine_failures": {
+    "rhai": [
+      {
+        "id": "rhai/inventory/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Expecting ';' to terminate this statement (line 14, position 30)"
+        }
+      },
+      {
+        "id": "rhai/moving-window/10",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Expecting ';' to terminate this statement (line 8, position 13)"
+        }
+      }
+    ],
+    "starlark": [
+      {
+        "id": "starlark/moving-window/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Variable `sum` not found, did you mean `m`?\n --> submission.star:5:9\n  |\n5 |     s = sum(items[:n])\n  |         ^^^\n  |\n"
+        }
+      },
+      {
+        "id": "starlark/moving-window/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Variable `sum` not found, did you mean `m`?\n --> submission.star:5:9\n  |\n5 |     s = sum(items[0:n])\n  |         ^^^\n  |\n"
+        }
+      },
+      {
+        "id": "starlark/moving-window/06",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Variable `sum` not found, did you mean `m`?\n --> submission.star:5:9\n  |\n5 |     s = sum(items[0:n])\n  |         ^^^\n  |\n"
+        }
+      },
+      {
+        "id": "starlark/moving-window/08",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Variable `sum` not found, did you mean `m`?\n --> submission.star:5:9\n  |\n5 |     s = sum(items[:n])\n  |         ^^^\n  |\n"
+        }
+      }
+    ],
+    "lua": [
+      {
+        "id": "lua-engines/inventory/06",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "runtime_error": 27
+        },
+        "sample_errors": {
+          "runtime_error": "runtime error: [string \"submission.lua\"]:15: attempt to call a nil value (field 'mod')\nstack traceback:\n\t[C]: in field 'mod'\n\t[string \"submission.lua\"]:15: in function 'run'"
+        }
+      }
+    ],
+    "luajit": [
+      {
+        "id": "lua-engines/inventory/06",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "runtime_error": 27
+        },
+        "sample_errors": {
+          "runtime_error": "runtime error: [string \"submission.lua\"]:15: attempt to call field 'mod' (a nil value)\nstack traceback:\n\t[C]: in field 'mod'\n\t[string \"submission.lua\"]:15: in function 'run'"
+        }
+      }
+    ],
+    "steel": [
+      {
+        "id": "scheme-engines/moving-window/07",
+        "passed_cases": 20,
+        "failure_statuses": {
+          "runtime_error": 7
+        },
+        "sample_errors": {
+          "runtime_error": "number too large to fit in target type"
+        }
+      }
+    ]
+  }
+}

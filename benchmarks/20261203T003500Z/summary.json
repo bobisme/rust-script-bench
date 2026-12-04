@@ -1,0 +1,29 @@
+{
+  "medium": {
+    "reasoning_output_tokens": [
+      0,
+      0,
+      0
+    ],
+    "passed_all_scheme_engines": 0,
+    "passed_cases": 0
+  },
+  "high": {
+    "reasoning_output_tokens": [
+      172,
+      176,
+      181
+    ],
+    "passed_all_scheme_engines": 0,
+    "passed_cases": 0
+  },
+  "max": {
+    "reasoning_output_tokens": [
+      495,
+      455,
+      534
+    ],
+    "passed_all_scheme_engines": 0,
+    "passed_cases": 0
+  }
+}

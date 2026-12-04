@@ -1,0 +1,15 @@
+{
+  "run_id": "20261202T202002Z",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    17
+  ],
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "profile": "release",
+  "rounds": 1,
+  "samples_per_workload_and_mode": 5,
+  "warmup_batches": 16,
+  "lock_sha256": "8380fe8ee99b20ea8124adad338e8aca28983b73a8ea3257c5cf9fd0abebbe88",
+  "measurement": "Cold includes in-process source compilation, VM loading, and first invocation. Warm retains the VM and uses the request/result primitives.",
+  "runtime_heap_values": 262144
+}

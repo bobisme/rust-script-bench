@@ -1,0 +1,12 @@
+(define (run n items)
+  (let ((counts (make-vector n 0)))
+    (let fill ((remaining items))
+      (unless (null? remaining)
+        (let ((bucket (modulo (car remaining) n)))
+          (vector-set! counts bucket (+ 1 (vector-ref counts bucket)))
+          (fill (cdr remaining)))))
+    (let score ((i 0) (total 0))
+      (if (= i n)
+          total
+          (let ((count (vector-ref counts i)))
+            (score (+ i 1) (+ total (* count count))))))))

@@ -1,0 +1,16 @@
+[package]
+name = "script-bench-stak"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+script-bench = { path = "../.." }
+stak-compiler = { version = "=0.12.35", features = ["async"] }
+stak-device = "=0.12.35"
+stak-file = "=0.12.35"
+stak-process-context = "=0.12.35"
+stak-r7rs = { version = "=0.12.35", features = ["async"] }
+stak-time = "=0.12.35"
+stak-vm = { version = "=0.12.35", features = ["async", "float"] }

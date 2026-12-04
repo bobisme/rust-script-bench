@@ -1,0 +1,13 @@
+[package]
+name = "script-bench-guile"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+script-bench = { path = "../.." }
+
+[build-dependencies]
+cc = "1"
+pkg-config = "0.3"

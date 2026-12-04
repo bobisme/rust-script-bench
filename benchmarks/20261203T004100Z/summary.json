@@ -1,0 +1,27 @@
+{
+  "comparison_run": "benchmarks/20261202T211600Z/luna",
+  "fully_correct_by_engine": {
+    "chez": 10,
+    "guile": 10,
+    "stak": 10,
+    "steel": 10
+  },
+  "passed_all_scheme_engines": 10,
+  "first_attempts": 10,
+  "engine_grades": 40,
+  "held_back_checks_passed": 1080,
+  "held_back_checks_total": 1080,
+  "reasoning_output_tokens_in_trial_order": [
+    0,
+    0,
+    28,
+    27,
+    0,
+    0,
+    15,
+    24,
+    0,
+    20
+  ],
+  "fully_correct_with_zero_reported_reasoning_tokens": 5
+}

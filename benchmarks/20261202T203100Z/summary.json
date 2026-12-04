@@ -1,0 +1,598 @@
+{
+  "generation_completed": "2026-12-02T20:32:52.456000+00:00",
+  "submitted": 180,
+  "engine_grades": 300,
+  "transport_invocations": 180,
+  "unwrapped_fences": 1,
+  "trial_median_seconds": 5.282,
+  "usage": {
+    "input_tokens": 2547412,
+    "cached_input_tokens": 1850112,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 18158,
+    "reasoning_output_tokens": 168
+  },
+  "fully_correct_by_engine": {
+    "steel": {
+      "inventory": 10,
+      "moving-window": 3,
+      "host-filter": 7,
+      "all": 20
+    },
+    "guile": {
+      "inventory": 10,
+      "moving-window": 3,
+      "host-filter": 7,
+      "all": 20
+    },
+    "chez": {
+      "inventory": 10,
+      "moving-window": 3,
+      "host-filter": 7,
+      "all": 20
+    },
+    "stak": {
+      "inventory": 10,
+      "moving-window": 3,
+      "host-filter": 7,
+      "all": 20
+    },
+    "lua": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "luajit": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "starlark": {
+      "inventory": 8,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 28
+    },
+    "wren": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "quickjs": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "rhai": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 7,
+      "all": 27
+    }
+  },
+  "fully_correct_by_language_all_engines": {
+    "scheme-engines": {
+      "inventory": 10,
+      "moving-window": 3,
+      "host-filter": 7,
+      "all": 20
+    },
+    "lua-engines": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "starlark": {
+      "inventory": 8,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 28
+    },
+    "wren": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "quickjs": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 10,
+      "all": 30
+    },
+    "rhai": {
+      "inventory": 10,
+      "moving-window": 10,
+      "host-filter": 7,
+      "all": 27
+    }
+  },
+  "case_outcomes": {
+    "pass": 7045,
+    "wrong_answer": 262,
+    "callback_mismatch": 7,
+    "load_error": 702,
+    "runtime_error": 84
+  },
+  "engine_failures": {
+    "rhai": [
+      {
+        "id": "rhai/host-filter/01",
+        "passed_cases": 5,
+        "failure_statuses": {
+          "wrong_answer": 19,
+          "callback_mismatch": 3
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle",
+          "callback_mismatch": "callback arguments, order, or count differ from oracle"
+        }
+      },
+      {
+        "id": "rhai/host-filter/04",
+        "passed_cases": 1,
+        "failure_statuses": {
+          "wrong_answer": 25,
+          "callback_mismatch": 1
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle",
+          "callback_mismatch": "callback arguments, order, or count differ from oracle"
+        }
+      },
+      {
+        "id": "rhai/host-filter/08",
+        "passed_cases": 5,
+        "failure_statuses": {
+          "wrong_answer": 19,
+          "callback_mismatch": 3
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle",
+          "callback_mismatch": "callback arguments, order, or count differ from oracle"
+        }
+      }
+    ],
+    "steel": [
+      {
+        "id": "scheme-engines/moving-window/01",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/03",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "wrong_answer": 19
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/04",
+        "passed_cases": 9,
+        "failure_statuses": {
+          "runtime_error": 9,
+          "wrong_answer": 9
+        },
+        "sample_errors": {
+          "runtime_error": "Error: Generic: list-ref expects a positive integer, found: -2",
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/04",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/05",
+        "passed_cases": 12,
+        "failure_statuses": {
+          "wrong_answer": 15
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/09",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/10",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Error: Parse: Unexpected EOF"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/09",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "runtime_error": 19
+        },
+        "sample_errors": {
+          "runtime_error": "Error: Generic: car resulted in an error - empty list"
+        }
+      }
+    ],
+    "guile": [
+      {
+        "id": "scheme-engines/moving-window/01",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/03",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "wrong_answer": 19
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/04",
+        "passed_cases": 9,
+        "failure_statuses": {
+          "runtime_error": 9,
+          "wrong_answer": 9
+        },
+        "sample_errors": {
+          "runtime_error": "Guile exception: out-of-range",
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/04",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/05",
+        "passed_cases": 12,
+        "failure_statuses": {
+          "wrong_answer": 15
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/09",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/10",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "Guile exception: read-error"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/09",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "runtime_error": 19
+        },
+        "sample_errors": {
+          "runtime_error": "Guile exception: wrong-type-arg"
+        }
+      }
+    ],
+    "chez": [
+      {
+        "id": "scheme-engines/moving-window/01",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/03",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "wrong_answer": 19
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/04",
+        "passed_cases": 9,
+        "failure_statuses": {
+          "runtime_error": 9,
+          "wrong_answer": 9
+        },
+        "sample_errors": {
+          "runtime_error": "index ~s is not an exact nonnegative integer",
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/04",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/05",
+        "passed_cases": 12,
+        "failure_statuses": {
+          "wrong_answer": 15
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/09",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/10",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "~? at char ~a of ~s"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/09",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "runtime_error": 19
+        },
+        "sample_errors": {
+          "runtime_error": "~s is not a pair"
+        }
+      }
+    ],
+    "stak": [
+      {
+        "id": "scheme-engines/moving-window/01",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/02",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/03",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "wrong_answer": 19
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/04",
+        "passed_cases": 10,
+        "failure_statuses": {
+          "wrong_answer": 17
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/04",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/05",
+        "passed_cases": 12,
+        "failure_statuses": {
+          "wrong_answer": 15
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      },
+      {
+        "id": "scheme-engines/host-filter/09",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/10",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "compile Scheme source: ) expected\n"
+        }
+      },
+      {
+        "id": "scheme-engines/moving-window/09",
+        "passed_cases": 8,
+        "failure_statuses": {
+          "wrong_answer": 19
+        },
+        "sample_errors": {
+          "wrong_answer": "result differs from oracle"
+        }
+      }
+    ],
+    "starlark": [
+      {
+        "id": "starlark/inventory/04",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Parse error: unexpected symbol '<=', expected end of expression (comparisons are not associative in Starlark)\n --> submission.star:7:31\n  |\n7 |             if 0 <= new_stock <= n:\n  |                               ^^\n  |\n"
+        }
+      },
+      {
+        "id": "starlark/inventory/05",
+        "passed_cases": 0,
+        "failure_statuses": {
+          "load_error": 27
+        },
+        "sample_errors": {
+          "load_error": "error: Parse error: unexpected symbol '<=', expected end of expression (comparisons are not associative in Starlark)\n --> submission.star:7:37\n  |\n7 |             if 0 <= resulting_stock <= n:\n  |                                     ^^\n  |\n"
+        }
+      }
+    ]
+  }
+}

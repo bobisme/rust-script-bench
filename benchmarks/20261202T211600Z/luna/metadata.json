@@ -1,0 +1,806 @@
+{
+  "started": "2026-12-02T21:18:25.234+00:00",
+  "model": "gpt-6-luna",
+  "cli": "codex",
+  "codex_version": "codex-cli 0.173.0",
+  "codex_command": [
+    "codex",
+    "exec",
+    "--json",
+    "--ephemeral",
+    "--ignore-user-config",
+    "--ignore-rules",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-c",
+    "model_reasoning_effort=\"medium\"",
+    "-c",
+    "project_doc_max_bytes=0",
+    "-c",
+    "web_search=\"disabled\"",
+    "-c",
+    "approval_policy=\"never\"",
+    "-c",
+    "suppress_unstable_features_warning=true",
+    "--disable",
+    "shell_tool",
+    "--disable",
+    "unified_exec",
+    "--disable",
+    "apps",
+    "--disable",
+    "plugins",
+    "--disable",
+    "hooks",
+    "--disable",
+    "multi_agent",
+    "--disable",
+    "multi_agent_v2",
+    "--disable",
+    "skill_search",
+    "--enable",
+    "skip_host_skill_discovery",
+    "--model",
+    "gpt-6-luna",
+    "--cd",
+    "<empty directory>",
+    "-"
+  ],
+  "generation_timeout_seconds": 120,
+  "max_transport_attempts": 3,
+  "scoring_timeout_seconds": 120,
+  "scoring_commands": {
+    "steel": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-scheme",
+      "/adapter",
+      "--dir",
+      "/tmp/steel",
+      "--setenv",
+      "STEEL_HOME",
+      "/tmp/steel"
+    ],
+    "guile": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-guile",
+      "/adapter"
+    ],
+    "chez": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-chez",
+      "/adapter",
+      "--ro-bind",
+      "<repo>/target/chez/petite.boot",
+      "<repo>/target/chez/petite.boot",
+      "--ro-bind",
+      "<repo>/target/chez/scheme.boot",
+      "<repo>/target/chez/scheme.boot"
+    ],
+    "stak": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-stak",
+      "/adapter"
+    ],
+    "lua": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-lua",
+      "/adapter"
+    ],
+    "luajit": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-luajit",
+      "/adapter"
+    ],
+    "starlark": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-starlark",
+      "/adapter"
+    ],
+    "wren": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-wren",
+      "/adapter"
+    ],
+    "quickjs": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-quickjs",
+      "/adapter"
+    ],
+    "rhai": [
+      "prlimit",
+      "--core=0",
+      "--",
+      "bwrap",
+      "--unshare-all",
+      "--die-with-parent",
+      "--new-session",
+      "--clearenv",
+      "--setenv",
+      "PATH",
+      "/usr/bin",
+      "--ro-bind",
+      "/usr",
+      "/usr",
+      "--symlink",
+      "usr/lib",
+      "/lib",
+      "--symlink",
+      "usr/lib",
+      "/lib64",
+      "--dev",
+      "/dev",
+      "--proc",
+      "/proc",
+      "--tmpfs",
+      "/tmp",
+      "--chdir",
+      "/tmp",
+      "--ro-bind",
+      "<repo>/target/release/script-bench-rhai",
+      "/adapter"
+    ]
+  },
+  "grader_sha256": {
+    "steel": "518e8ca1171891d2097ddcbd0bd37ae58cef46243842cd69c5b91cfd6c07885b",
+    "guile": "03e602097fe3b7af49c38def2cc39738deacf14db1c9a7abdb9460b69ea5d938",
+    "chez": "dfa8860ed38bc7b5ea502195711291a45d21c572c5e7e840870ba6f90594a892",
+    "stak": "97e2ba1dca8e7edc02c600b04609ec8bceff59e18b2896f380480539b52c4ae8",
+    "lua": "4c9a739fddd462b60632e8616d59f38217fa6405a1284801ef182badc150e10c",
+    "luajit": "bc502cb3734a763fe380ed33f92e0ed6f81843d8df82ba1d49fceaece50b3433",
+    "starlark": "993118af7e7ad7de7eeb9bf5b6190252af565c478e5691ed4df8e2d3d9d0ea1b",
+    "wren": "af546dc21b977ebb99d3274b4a71ece7781837c599d2c8ae5405bae7c54ac745",
+    "quickjs": "8036188cd4dc90cf6e3802550a2a6d63d8ab5fbad59ecc45ca06a48e67ae6c7f",
+    "rhai": "b80cf6cc87b72b98bc97fc98ea94154bd70fbf017b7f6eecc2bec52c37c5b3e2"
+  },
+  "grading_jobs": 5,
+  "repeats": 10,
+  "generation_jobs": 5,
+  "schedule_seed": 20261202,
+  "schedule": [
+    {
+      "id": "rhai/transfer-ledger/01",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "wren/transfer-ledger/01",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/01",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "starlark/transfer-ledger/01",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "quickjs/transfer-ledger/01",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "lua-engines/transfer-ledger/01",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 1
+    },
+    {
+      "id": "starlark/transfer-ledger/02",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "wren/transfer-ledger/02",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/02",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "rhai/transfer-ledger/02",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "lua-engines/transfer-ledger/02",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "quickjs/transfer-ledger/02",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 2
+    },
+    {
+      "id": "starlark/transfer-ledger/03",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "rhai/transfer-ledger/03",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "lua-engines/transfer-ledger/03",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/03",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "quickjs/transfer-ledger/03",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "wren/transfer-ledger/03",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 3
+    },
+    {
+      "id": "wren/transfer-ledger/04",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "rhai/transfer-ledger/04",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "starlark/transfer-ledger/04",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "quickjs/transfer-ledger/04",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/04",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "lua-engines/transfer-ledger/04",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 4
+    },
+    {
+      "id": "quickjs/transfer-ledger/05",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/05",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "lua-engines/transfer-ledger/05",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "wren/transfer-ledger/05",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "rhai/transfer-ledger/05",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "starlark/transfer-ledger/05",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 5
+    },
+    {
+      "id": "rhai/transfer-ledger/06",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/06",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "lua-engines/transfer-ledger/06",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "starlark/transfer-ledger/06",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "quickjs/transfer-ledger/06",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "wren/transfer-ledger/06",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 6
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/07",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "starlark/transfer-ledger/07",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "rhai/transfer-ledger/07",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "lua-engines/transfer-ledger/07",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "quickjs/transfer-ledger/07",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "wren/transfer-ledger/07",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 7
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/08",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "quickjs/transfer-ledger/08",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "wren/transfer-ledger/08",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "rhai/transfer-ledger/08",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "starlark/transfer-ledger/08",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "lua-engines/transfer-ledger/08",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 8
+    },
+    {
+      "id": "starlark/transfer-ledger/09",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/09",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/transfer-ledger/09",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "rhai/transfer-ledger/09",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "lua-engines/transfer-ledger/09",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "wren/transfer-ledger/09",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 9
+    },
+    {
+      "id": "quickjs/transfer-ledger/10",
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "repeat": 10
+    },
+    {
+      "id": "wren/transfer-ledger/10",
+      "language": "wren",
+      "task": "transfer-ledger",
+      "repeat": 10
+    },
+    {
+      "id": "lua-engines/transfer-ledger/10",
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "repeat": 10
+    },
+    {
+      "id": "starlark/transfer-ledger/10",
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "repeat": 10
+    },
+    {
+      "id": "rhai/transfer-ledger/10",
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "repeat": 10
+    },
+    {
+      "id": "scheme-engines/transfer-ledger/10",
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "repeat": 10
+    }
+  ],
+  "prompts": [
+    {
+      "language": "scheme-engines",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained Scheme script. Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call (host-authorize sender proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call (host-audit index balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nUse R5RS core forms and standard procedures. Define a top-level procedure (define (run n items) ...). The host passes items as a Scheme list of three-integer lists.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    },
+    {
+      "language": "lua-engines",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained Lua script. Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call host_authorize(sender, proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call host_audit(index, balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nUse standard Lua 5.1 syntax and library functions. Define a global function named run(n, items). The host passes items as a dense 1-based table of dense 1-based three-integer tables.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    },
+    {
+      "language": "starlark",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained Starlark script for starlark-rust 0.14.3 (standard dialect). Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call host_authorize(sender, proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call host_audit(index, balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nDefine a top-level function def run(n, items):. The host passes items as a 0-based Starlark list of three-integer lists. Use the standard dialect.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    },
+    {
+      "language": "wren",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained Wren script for Wren 0.4.0 (wrenlet-sys 0.1.0). Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call Host.authorize(sender, proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call Host.audit(index, balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nDefine class Bench with a static run(n, items) method. The host passes items as a 0-based Wren List of three-integer Lists.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    },
+    {
+      "language": "quickjs",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained JavaScript script for QuickJS (rquickjs 0.15.0). Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call host_authorize(sender, proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call host_audit(index, balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nDefine a global JavaScript function named run(n, items). The host passes items as a 0-based Array of three-number Arrays. Use integer-valued Number values.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    },
+    {
+      "language": "rhai",
+      "task": "transfer-ledger",
+      "text": "Write one self-contained Rhai script for Rhai 1.27.0. Return only the source code.\n\nThere are n accounts numbered 1 through n, each starting with balance 10.\nEach event is a record [sender, recipient, amount], in that order. Process events in input order.\nSkip an event if sender equals recipient, amount is zero or negative, or the sender has less\nthan amount in its current balance. Skipped events must make no host calls.\nFor every other event, call host_authorize(sender, proposed) once, where proposed is the sender's\nbalance after the proposed debit. The callback returns 1 to approve and 0 to deny.\nOn denial, leave both balances unchanged and make no further call for the event.\nOn approval, debit the sender and credit the recipient, then call host_audit(index, balance) once,\npassing the event's original zero-based index and the recipient's balance after the credit.\nAdd the audit callback's return value to a running sum. It returns an integer from 0 to 100.\nReturn the audit sum plus the sum of account ID times ending balance over all accounts.\nn is in [1, 8], both account IDs are valid, and there are at most 100 events.\n\nDefine a top-level Rhai function fn run(n, items) { ... }. The host passes items as a 0-based Rhai array of three-integer arrays.\nThe host passes n as an integer. Return a signed 32-bit integer. Use no I/O or external dependencies.\n\nExamples\nn = 3, items = [] -> 60\nn = 2, items = [[1, 2, 3], [2, 1, 4], [1, 1, 2], [1, 2, 20]] -> 92\nn = 3, items = [[1, 2, 8], [1, 3, 3], [2, 3, 15], [3, 1, 0]] -> 102\nn = 2, items = [[1, 2, 4], [1, 2, 4], [2, 1, 5], [2, 1, -2]] -> 136\n"
+    }
+  ]
+}

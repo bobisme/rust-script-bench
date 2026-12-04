@@ -1,0 +1,398 @@
+{
+  "lua": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 32559.0,
+        "round_median_range_ns": [
+          30085.0,
+          34532.0
+        ]
+      },
+      "warm": {
+        "median_ns": 135.17374999999998,
+        "round_median_range_ns": [
+          130.68650000000002,
+          140.4665
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 229300.5,
+        "round_median_range_ns": [
+          112870.0,
+          234914.0
+        ]
+      },
+      "warm": {
+        "median_ns": 189068.5625,
+        "round_median_range_ns": [
+          91670.625,
+          196369.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 328990.5,
+        "round_median_range_ns": [
+          188965.0,
+          349296.0
+        ]
+      },
+      "warm": {
+        "median_ns": 284660.75,
+        "round_median_range_ns": [
+          166309.25,
+          293006.375
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 288499.5,
+        "round_median_range_ns": [
+          175204.0,
+          298520.0
+        ]
+      },
+      "warm": {
+        "median_ns": 238820.4375,
+        "round_median_range_ns": [
+          159451.375,
+          250622.5
+        ]
+      }
+    }
+  },
+  "scheme": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 111599634.5,
+        "round_median_range_ns": [
+          84453312.0,
+          206389438.0
+        ]
+      },
+      "warm": {
+        "median_ns": 125.75699999999999,
+        "round_median_range_ns": [
+          120.6565,
+          129.505
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 128554800.0,
+        "round_median_range_ns": [
+          110482702.0,
+          215364718.0
+        ]
+      },
+      "warm": {
+        "median_ns": 3162883.4375,
+        "round_median_range_ns": [
+          2245820.625,
+          3361535.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 114489009.0,
+        "round_median_range_ns": [
+          83079512.0,
+          129041440.0
+        ]
+      },
+      "warm": {
+        "median_ns": 1433270.375,
+        "round_median_range_ns": [
+          1301027.375,
+          1854381.125
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 104444280.5,
+        "round_median_range_ns": [
+          85256341.0,
+          147634254.0
+        ]
+      },
+      "warm": {
+        "median_ns": 449705.5625,
+        "round_median_range_ns": [
+          317070.25,
+          493856.50000000006
+        ]
+      }
+    }
+  },
+  "starlark": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 7826.5,
+        "round_median_range_ns": [
+          7361.0,
+          8131.999999999999
+        ]
+      },
+      "warm": {
+        "median_ns": 55.81675,
+        "round_median_range_ns": [
+          50.256,
+          60.5865
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 614811.5,
+        "round_median_range_ns": [
+          453443.0,
+          711041.0
+        ]
+      },
+      "warm": {
+        "median_ns": 528916.125,
+        "round_median_range_ns": [
+          358324.75,
+          943016.875
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 276711.5,
+        "round_median_range_ns": [
+          152840.0,
+          304559.0
+        ]
+      },
+      "warm": {
+        "median_ns": 231493.0625,
+        "round_median_range_ns": [
+          158736.625,
+          285292.25
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 142730.0,
+        "round_median_range_ns": [
+          103746.0,
+          162455.0
+        ]
+      },
+      "warm": {
+        "median_ns": 142224.875,
+        "round_median_range_ns": [
+          96033.375,
+          147768.75
+        ]
+      }
+    }
+  },
+  "wren": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 300963.0,
+        "round_median_range_ns": [
+          280783.0,
+          342486.0
+        ]
+      },
+      "warm": {
+        "median_ns": 63.09275,
+        "round_median_range_ns": [
+          40.0555,
+          67.2465
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 1308511.5,
+        "round_median_range_ns": [
+          751773.0,
+          1352948.0
+        ]
+      },
+      "warm": {
+        "median_ns": 729956.5625,
+        "round_median_range_ns": [
+          564073.5,
+          1109859.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 823175.0,
+        "round_median_range_ns": [
+          588937.0,
+          1083292.0
+        ]
+      },
+      "warm": {
+        "median_ns": 534174.75,
+        "round_median_range_ns": [
+          384524.375,
+          1250070.75
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 445496.5,
+        "round_median_range_ns": [
+          318850.0,
+          857682.0
+        ]
+      },
+      "warm": {
+        "median_ns": 179562.9375,
+        "round_median_range_ns": [
+          130941.0,
+          220026.5
+        ]
+      }
+    }
+  },
+  "quickjs": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 80591.5,
+        "round_median_range_ns": [
+          53301.0,
+          92309.0
+        ]
+      },
+      "warm": {
+        "median_ns": 149.6205,
+        "round_median_range_ns": [
+          118.2535,
+          196.311
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 507540.0,
+        "round_median_range_ns": [
+          340694.0,
+          623569.0
+        ]
+      },
+      "warm": {
+        "median_ns": 503811.43750000006,
+        "round_median_range_ns": [
+          286098.5,
+          526728.375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 556278.0,
+        "round_median_range_ns": [
+          323518.0,
+          843230.0
+        ]
+      },
+      "warm": {
+        "median_ns": 400088.375,
+        "round_median_range_ns": [
+          289693.875,
+          615596.125
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 570655.0,
+        "round_median_range_ns": [
+          404139.0,
+          830732.0
+        ]
+      },
+      "warm": {
+        "median_ns": 464537.9375,
+        "round_median_range_ns": [
+          348759.125,
+          488368.24999999994
+        ]
+      }
+    }
+  },
+  "rhai": {
+    "dispatch": {
+      "cold": {
+        "median_ns": 159545.5,
+        "round_median_range_ns": [
+          79239.0,
+          212680.0
+        ]
+      },
+      "warm": {
+        "median_ns": 311.84725000000003,
+        "round_median_range_ns": [
+          280.002,
+          607.375
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns": 4541356.0,
+        "round_median_range_ns": [
+          3802267.0,
+          4906011.0
+        ]
+      },
+      "warm": {
+        "median_ns": 3980335.5625,
+        "round_median_range_ns": [
+          3551051.875,
+          4579959.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns": 2354537.0,
+        "round_median_range_ns": [
+          1667302.0,
+          2646908.0
+        ]
+      },
+      "warm": {
+        "median_ns": 2082635.5,
+        "round_median_range_ns": [
+          1646502.875,
+          2301976.625
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns": 1187283.5,
+        "round_median_range_ns": [
+          829220.0,
+          1265096.0
+        ]
+      },
+      "warm": {
+        "median_ns": 1009783.0625,
+        "round_median_range_ns": [
+          954962.375,
+          1129500.25
+        ]
+      }
+    }
+  }
+}
