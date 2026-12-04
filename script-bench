@@ -6,7 +6,7 @@ usage() {
         '       ./script-bench <all|scheme-engines|lua-engines> <bench|footprint> [args]' \
         '       ./script-bench <scheme-engines|lua-engines> prompt TASK' \
         '       ./script-bench <scheme-engines|lua-engines> score TASK SCRIPT [args]' \
-        'Engines: lua, luajit, steel (scheme), guile, chez, stak, starlark, wren, quickjs, rhai.' \
+        'Engines: lua, luajit, steel (scheme), guile, chez, stak, bobs-scheme, starlark, wren, quickjs, rhai.' \
         'Run an engine with --help for command details.'
 }
 
@@ -34,9 +34,9 @@ run_engine() {
 
 case "$engine" in
     scheme) selected_engines=(steel) ;;
-    lua|luajit|steel|guile|chez|stak|starlark|wren|quickjs|rhai) selected_engines=("$engine") ;;
-    all) selected_engines=(lua luajit steel guile chez stak starlark wren quickjs rhai) ;;
-    scheme-engines) selected_engines=(steel guile chez stak) ;;
+    lua|luajit|steel|guile|chez|stak|bobs-scheme|starlark|wren|quickjs|rhai) selected_engines=("$engine") ;;
+    all) selected_engines=(lua luajit steel guile chez stak bobs-scheme starlark wren quickjs rhai) ;;
+    scheme-engines) selected_engines=(steel guile chez stak bobs-scheme) ;;
     lua-engines) selected_engines=(lua luajit) ;;
     *) usage >&2; exit 2 ;;
 esac

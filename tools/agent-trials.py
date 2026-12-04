@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TASKS = ("inventory", "moving-window", "host-filter")
 AVAILABLE_TASKS = (*TASKS, "transfer-ledger")
 ENGINES = {
-    "scheme-engines": ("steel", "guile", "chez", "stak"),
+    "scheme-engines": ("steel", "guile", "chez", "stak", "bobs-scheme"),
     "lua-engines": ("lua", "luajit"),
     "starlark": ("starlark",),
     "wren": ("wren",),
@@ -171,7 +171,7 @@ def collect(trial, prompt, model, cli):
 
 def grade(record, public=False):
     grades = []
-    for engine in ENGINES[record["language"]]:
+    for engine in record.get("score_engines", ENGINES[record["language"]]):
         if record["status"] != "completed":
             grades.append({
                 "id": record["id"], "engine": engine, "task": record["task"],
@@ -222,11 +222,19 @@ def collect_trials(archive, trials, jobs):
     return [collected[trial["id"]] for trial, _, _, _ in trials]
 
 
+def saved_engines(language, grader_hashes):
+    engines = [engine for engine in ENGINES[language] if engine in grader_hashes]
+    if not engines:
+        raise ValueError(f"archive has no graders for {language}")
+    return engines
+
+
 def repair(archive, parents, grading_metadata, jobs):
     candidates = []
     for parent in parents:
         metadata = json.loads((parent / "metadata.json").read_text())
-        if metadata["grader_sha256"] != grading_metadata["grader_sha256"]:
+        saved_hashes = metadata["grader_sha256"]
+        if any(grading_metadata["grader_sha256"].get(e) != h for e, h in saved_hashes.items()):
             raise ValueError(f"grader binaries differ from {parent}")
         model, cli = metadata["model"], metadata.get("cli", "codex")
         failed = {row["id"] for row in read_rows(parent / "scores.jsonl")
@@ -239,8 +247,10 @@ def repair(archive, parents, grading_metadata, jobs):
                 "id": f"{parent.name}/{row['id']}", "original_id": row["id"],
                 "parent": str(parent), "language": row["language"], "task": row["task"],
                 "model": model, "cli": cli,
+                "score_engines": saved_engines(row["language"], saved_hashes),
             }
-            candidates.append((trial, row, prompts[row["language"], row["task"]]))
+            initial = {**row, "score_engines": trial["score_engines"]}
+            candidates.append((trial, initial, prompts[row["language"], row["task"]]))
     random.Random(20261202).shuffle(candidates)
     archive.mkdir(parents=True)
     trials = []
@@ -309,9 +319,18 @@ def main():
         parser.error("repeats and jobs must be positive")
     if (args.archive / "scores.jsonl").exists():
         parser.error("scores.jsonl already exists")
+    parents = args.repair_from or ([args.archive] if args.score_only else [])
+    if parents:
+        engines = dict.fromkeys(
+            engine
+            for parent in parents
+            for engine in json.loads((parent / "metadata.json").read_text())["grader_sha256"]
+        )
+    else:
+        engines = sum(ENGINES.values(), ())
     hashes = {}
     commands = {}
-    for engine in sum(ENGINES.values(), ()):
+    for engine in engines:
         binary = adapter_path(engine)
         commands[engine] = grading_command(engine)
         subprocess.run([
@@ -330,14 +349,20 @@ def main():
         return
     if args.score_only:
         metadata = json.loads(metadata_path.read_text())
-        if metadata["grader_sha256"] != hashes:
+        saved_hashes = metadata["grader_sha256"]
+        if any(hashes.get(e) != h for e, h in saved_hashes.items()):
             parser.error("grader binaries differ from the archived hashes")
         collected = {
             row["id"]: row
             for row in map(json.loads, (args.archive / "responses.jsonl").read_text().splitlines())
         }
         records = [collected[trial["id"]] for trial in metadata["schedule"]]
-        metadata.update(grading_metadata)
+        records = [
+            {**row, "score_engines": saved_engines(row["language"], saved_hashes)}
+            for row in records
+        ]
+        metadata.update(scoring_timeout_seconds=SCORING_TIMEOUT, grading_jobs=args.jobs)
+        metadata["scoring_commands"] = {e: commands[e] for e in saved_hashes}
         metadata.pop("scoring_sandbox", None)
         metadata_path.write_text(json.dumps(metadata, indent=2) + "\n")
         score_trials(args.archive, records, args.jobs)

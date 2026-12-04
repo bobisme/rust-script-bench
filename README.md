@@ -6,7 +6,7 @@ The suite compares embedded runtimes on checked workloads and grades scripts wri
 
 ## Run it
 
-Use a recent Rust toolchain and a C compiler. Each adapter builds independently with its checked-in Cargo.lock. Select a specific engine when benchmarking or grading. Steel, Guile, Chez, and Stak share the Scheme workload files. Lua 5.4 and LuaJIT share the Lua adapter and workload files.
+Use a recent Rust toolchain and a C compiler. Each adapter builds independently with its checked-in Cargo.lock. Select a specific engine when benchmarking or grading. Steel, Guile, Chez, Stak, and Bob's Scheme share the Scheme workload files. Lua 5.4 and LuaJIT share the Lua adapter and workload files.
 
 ```sh
 ./script-bench lua bench
@@ -14,6 +14,7 @@ Use a recent Rust toolchain and a C compiler. Each adapter builds independently 
 ./script-bench scheme-engines bench --samples 5 --warmup-batches 16
 ./script-bench lua-engines bench --samples 25 --warmup-batches 16
 ./script-bench stak bench --samples 5 --warmup-batches 16
+./script-bench bobs-scheme bench --json
 ./script-bench quickjs bench --workload dispatch --json
 
 mkdir -p results
@@ -36,6 +37,8 @@ make -j8
 ```
 
 Use the resulting `ta6le/boot/ta6le` directory as `CHEZ_SCHEME_DIR`. The machine directory name differs on other architectures.
+
+Bob's Scheme uses a pinned Git dependency and requires no native dependencies of its own. Cargo fetches the source on the first build. [Bob's Scheme source at the benchmarked revision](https://github.com/bobisme/scheme/tree/dce39461e999494651b6b370093a8482e60afaae)
 
 ## Performance workloads
 
@@ -77,9 +80,11 @@ Keep the columns separate when comparing integration cost. Archive bytes describ
 
 ## Benchmark results
 
-The nine-engine baseline ran on December 2, 2026. It used Rust 1.100.0 release builds on an AMD Ryzen Threadripper 9970X, pinned to logical CPU 17. Each engine ran in three rotated rounds with 12 samples per workload and mode and 16 warmup batches. Stak was measured separately on the same CPU and toolchain with one round, five samples per workload and mode, and 16 warmup batches. Guile and Chez used fresh processes for cold samples. The other adapters used fresh runtime instances after one untimed priming call.
+The eleven-engine refresh ran on December 4, 2026. It used Rust 1.100.0 release builds on an AMD Ryzen Threadripper 9970X, pinned to logical CPU 17. Ten engines ran in three rotated rounds with 12 samples per workload and mode and 16 warmup batches. Stak ran on the same CPU with one round, five samples per workload and mode, and 16 warmup batches. Guile and Chez used fresh processes for cold samples. The other adapters used fresh runtime instances after one untimed priming call.
 
 Each timing cell is the **median / p95** per invocation. Both statistics are medians of the corresponding per-round values. With five or 12 samples, each round's nearest-rank p95 is its largest sample. The workloads returned checksums of 38 for dispatch, 38,958 for arithmetic, 1,060,374 for histogram, and 204,875 for host calls.
+
+Bob's Scheme had the lowest reported median and p95 in all eight workload and mode combinations. Warm histogram was the closest comparison. Bob's Scheme and LuaJIT had medians of 30.72 µs and 33.80 µs, and their round-median ranges overlapped.
 
 ### Cold timing
 
@@ -87,53 +92,56 @@ All columns are in microseconds and include initialization, source load, and the
 
 | Adapter | Dispatch (µs) | Arithmetic (µs) | Histogram (µs) | Host calls (µs) |
 | --- | ---: | ---: | ---: | ---: |
-| Lua 5.4 | 34.36 / 51.00 | 239.99 / 1,770.79 | 334.28 / 374.24 | 292.42 / 310.87 |
-| LuaJIT | 28.87 / 43.12 | 171.59 / 219.95 | 129.73 / 180.87 | 277.24 / 311.20 |
-| Steel | 146,464.62 / 161,976.74 | 128,923.41 / 147,040.54 | 133,201.10 / 148,156.11 | 101,652.45 / 123,190.97 |
-| Guile | 33,239.63 / 38,883.39 | 37,397.49 / 42,543.96 | 63,916.65 / 80,231.12 | 40,232.83 / 48,722.25 |
-| Chez | 42,232.97 / 53,049.15 | 37,247.91 / 48,691.04 | 43,773.76 / 56,572.46 | 50,674.57 / 57,513.91 |
-| Stak | 4,252,823.53 / 4,658,194.13 | 3,582,673.17 / 3,900,099.89 | 3,170,270.71 / 3,794,435.74 | 4,324,695.06 / 4,821,578.30 |
-| Starlark | 5.59 / 36.80 | 570.92 / 607.53 | 234.87 / 298.83 | 114.99 / 154.11 |
-| Wren | 277.36 / 315.67 | 1,271.44 / 1,322.66 | 629.67 / 993.90 | 439.70 / 546.50 |
-| QuickJS | 71.00 / 76.27 | 557.45 / 627.30 | 536.60 / 614.42 | 532.45 / 583.30 |
-| Rhai | 157.00 / 194.06 | 4,302.23 / 4,562.47 | 2,548.81 / 2,748.85 | 1,188.88 / 1,327.61 |
+| Lua 5.4 | 22.70 / 36.95 | 125.07 / 139.75 | 204.47 / 240.85 | 172.48 / 198.66 |
+| LuaJIT | 23.79 / 30.87 | 142.25 / 159.56 | 80.94 / 102.52 | 210.73 / 224.90 |
+| Steel | 69,973.05 / 71,099.05 | 73,926.40 / 75,823.26 | 73,242.65 / 74,388.19 | 73,805.02 / 74,823.23 |
+| Guile | 25,631.29 / 27,170.99 | 29,631.57 / 30,781.12 | 45,525.89 / 49,486.49 | 31,243.99 / 31,999.13 |
+| Chez | 30,906.68 / 32,212.55 | 31,773.47 / 32,672.91 | 31,752.88 / 33,548.56 | 30,930.51 / 31,976.07 |
+| Stak | 2,387,828.97 / 2,493,249.17 | 2,530,208.85 / 2,568,622.89 | 2,464,616.27 / 2,498,686.11 | 2,386,109.25 / 2,411,886.41 |
+| Bob's Scheme | 1.39 / 2.78 | 55.44 / 78.39 | 46.11 / 55.38 | 23.35 / 28.18 |
+| Starlark | 5.70 / 25.06 | 341.49 / 355.20 | 154.10 / 162.78 | 105.82 / 116.83 |
+| Wren | 191.34 / 233.89 | 732.50 / 758.15 | 569.47 / 605.89 | 333.53 / 357.26 |
+| QuickJS | 54.05 / 75.64 | 341.65 / 379.89 | 329.52 / 357.61 | 415.21 / 425.47 |
+| Rhai | 92.90 / 153.84 | 3,448.47 / 3,623.00 | 1,664.90 / 1,762.27 | 737.20 / 831.86 |
 
 ### Warm timing
 
 | Adapter | Dispatch (ns) | Arithmetic (µs) | Histogram (µs) | Host calls (µs) |
 | --- | ---: | ---: | ---: | ---: |
-| Lua 5.4 | 136.30 / 144.13 | 189.80 / 192.83 | 213.35 / 281.13 | 234.76 / 250.32 |
-| LuaJIT | 147.02 / 161.37 | 116.42 / 131.52 | 57.69 / 66.72 | 200.47 / 209.83 |
-| Steel | 131.72 / 138.22 | 3,119.14 / 3,802.94 | 1,852.19 / 1,917.26 | 388.72 / 445.88 |
-| Guile | 155.23 / 162.48 | 163.78 / 234.05 | 93.94 / 608.84 | 44.24 / 54.78 |
-| Chez | 75.51 / 89.99 | 93.32 / 96.24 | 85.63 / 97.55 | 28.27 / 31.15 |
-| Stak | 189.55 / 192.69 | 9,684.88 / 9,745.79 | 19,705.17 / 19,803.48 | 2,829.24 / 3,273.47 |
-| Starlark | 31.63 / 41.70 | 392.38 / 576.43 | 190.39 / 263.64 | 110.32 / 148.86 |
-| Wren | 59.83 / 81.85 | 618.73 / 947.11 | 616.19 / 641.48 | 143.00 / 165.40 |
-| QuickJS | 170.40 / 173.68 | 483.92 / 504.62 | 308.54 / 377.84 | 455.07 / 468.99 |
-| Rhai | 283.95 / 320.33 | 4,114.71 / 5,437.06 | 2,104.05 / 2,296.96 | 1,023.38 / 1,055.30 |
+| Lua 5.4 | 77.10 / 93.12 | 92.60 / 104.70 | 182.56 / 188.82 | 156.91 / 158.27 |
+| LuaJIT | 80.29 / 84.57 | 111.45 / 113.97 | 33.80 / 37.08 | 187.87 / 191.26 |
+| Steel | 104.98 / 107.03 | 2,241.33 / 2,277.66 | 1,262.18 / 1,273.44 | 316.65 / 318.29 |
+| Guile | 115.02 / 118.22 | 158.91 / 159.76 | 89.48 / 475.07 | 33.58 / 39.83 |
+| Chez | 73.45 / 82.61 | 92.79 / 93.18 | 50.48 / 56.40 | 27.43 / 28.39 |
+| Stak | 118.00 / 122.03 | 5,950.52 / 5,981.31 | 12,219.60 / 12,391.60 | 773.50 / 774.07 |
+| Bob's Scheme | 19.78 / 20.40 | 54.83 / 55.99 | 30.72 / 35.23 | 18.04 / 19.19 |
+| Starlark | 31.81 / 33.80 | 320.34 / 331.44 | 145.21 / 179.87 | 101.47 / 155.42 |
+| Wren | 36.99 / 39.65 | 562.68 / 595.09 | 392.44 / 400.60 | 131.76 / 135.15 |
+| QuickJS | 121.06 / 140.45 | 286.33 / 291.61 | 237.31 / 240.96 | 355.43 / 371.61 |
+| Rhai | 187.54 / 189.99 | 3,371.02 / 3,411.19 | 1,522.57 / 1,531.34 | 640.78 / 659.13 |
 
 ### Build and deployment footprint
 
 Sizes are in MiB. The executable includes the common harness. Shared libraries are summed per adapter and may be shared on disk. Guile's data column measures the installed support tree.
-These measurements describe the adapters at the time of the archived timing runs, before the transfer-ledger bindings were added.
+These measurements come from the eleven-engine refresh and include the transfer-ledger bindings. Bob's Scheme is fetched from Git, so its dependency has no registry archive size.
 
 | Adapter | Normal / build-only packages | Crate archives | Executable | Runtime data | Shared libraries (count / MiB) | External build files | Adapter lines |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lua 5.4 | 12 / 8 | 3.00 | 2.11 | 0.00 | 4 / 3.75 | 0.00 | 72 |
-| LuaJIT | 12 / 8 | 3.00 | 2.39 | 0.00 | 4 / 3.75 | 0.00 | 73 |
-| Steel | 110 / 2 | 6.70 | 9.13 | 0.00 | 4 / 3.75 | 0.00 | 51 |
-| Guile | 0 / 4 | 0.22 | 1.60 | 51.95 | 10 / 7.91 | 0.42 | 210 |
-| Chez | 0 / 3 | 0.20 | 2.41 | 3.12 | 6 / 4.02 | 1.17 | 254 |
-| Stak | 21 / 0 | 0.81 | 1.90 | 0.00 | 3 / 2.54 | 0.00 | 158 |
-| Starlark | 132 / 8 | 9.57 | 14.37 | 0.00 | 4 / 3.75 | 0.00 | 62 |
-| Wren | 1 / 3 | 0.31 | 1.74 | 0.00 | 4 / 3.75 | 0.00 | 196 |
-| QuickJS | 8 / 3 | 2.73 | 3.02 | 0.00 | 4 / 3.75 | 0.00 | 66 |
-| Rhai | 17 / 2 | 1.59 | 6.50 | 0.00 | 4 / 3.75 | 0.00 | 62 |
+| Lua 5.4 | 12 / 8 | 3.00 | 2.16 | 0.00 | 4 / 3.75 | 0.00 | 86 |
+| LuaJIT | 12 / 8 | 3.00 | 2.43 | 0.00 | 4 / 3.75 | 0.00 | 87 |
+| Steel | 110 / 2 | 6.70 | 9.17 | 0.00 | 4 / 3.75 | 0.00 | 66 |
+| Guile | 0 / 4 | 0.22 | 1.64 | 51.95 | 10 / 7.91 | 0.42 | 263 |
+| Chez | 0 / 3 | 0.20 | 2.46 | 3.12 | 6 / 4.02 | 1.17 | 301 |
+| Stak | 21 / 0 | 0.81 | 1.92 | 0.00 | 3 / 2.54 | 0.00 | 200 |
+| Bob's Scheme | 1 / 0 | Git | 2.70 | 0.00 | 4 / 3.75 | 0.00 | 46 |
+| Starlark | 132 / 8 | 9.57 | 14.41 | 0.00 | 4 / 3.75 | 0.00 | 81 |
+| Wren | 1 / 3 | 0.31 | 1.79 | 0.00 | 4 / 3.75 | 0.00 | 238 |
+| QuickJS | 8 / 3 | 2.73 | 3.07 | 0.00 | 4 / 3.75 | 0.00 | 91 |
+| Rhai | 17 / 2 | 1.59 | 6.55 | 0.00 | 4 / 3.75 | 0.00 | 76 |
 
 ### Correctness
 
-Reference submissions passed all **930 checks** across the ten adapters. Each adapter passed 12 public and 81 held-back cases across the three tasks.
+In the starter run, reference submissions passed all **930 checks** across the ten original adapters. Each adapter passed 12 public and 81 held-back cases across the three tasks.
 
 #### Agent first attempts
 
@@ -238,10 +246,25 @@ Eight submissions failed to parse. The remaining max-effort submission had balan
 
 GPT-6.1 Terra passed **10/10** first attempts across Steel, Guile, Chez, and Stak, compared with Luna's **1/10** at medium effort. The Terra run used the same Codex CLI version, prompt, effort setting, grader binaries, and held-back cases. All 1,080 checks passed. Five of the ten Terra submissions reported zero reasoning tokens. The other five reported between 15 and 28. All ten used a nested recursive solution and balanced their parentheses.
 
+##### Bob's Scheme replay
+
+Bob's Scheme passed all 31 public and held-back transfer-ledger reference checks. It also passed **77 of 110** archived Scheme submissions when graded against the original held-back cases. All **75** submissions that had passed on the original four engines also passed on Bob's Scheme. No new model responses were generated for this replay.
+
+| Archived run | Bob's Scheme | Portable across all five engines |
+| --- | ---: | ---: |
+| Luna starter tasks | 20/30 | 20/30 |
+| Haiku starter tasks | 30/30 | 29/30 |
+| Scheme repairs | 7/11 | 7/11 |
+| Luna transfer ledger | 1/10 | 1/10 |
+| Haiku transfer ledger | 9/10 | 8/10 |
+| Luna effort check | 0/9 | 0/9 |
+| Terra transfer ledger | 10/10 | 10/10 |
+
 ### Archived records
 
 Published CLI transcripts use anonymized session identifiers and local paths. They preserve the prompts, model responses, token counts, and grades. Account rate-limit events and local CLI metadata are omitted.
 
+- **Eleven-engine refresh and Bob's Scheme replay.** [Run settings](benchmarks/20261204T202400Z/metadata.json), [timing samples](benchmarks/20261204T202400Z/performance.jsonl), [timing summary](benchmarks/20261204T202400Z/summary.json), [footprint reports](benchmarks/20261204T202400Z/footprint.jsonl), [ledger reference grades](benchmarks/20261204T202400Z/reference-scores.jsonl), [replay grades](benchmarks/20261204T202400Z/scheme-replay-scores.jsonl), and [replay summary](benchmarks/20261204T202400Z/scheme-replay-summary.json).
 - **GPT-6.1 Terra Scheme ledger.** [Settings and prompt](benchmarks/20261203T004100Z/metadata.json), [raw responses and token usage](benchmarks/20261203T004100Z/responses.jsonl), [case grades](benchmarks/20261203T004100Z/scores.jsonl), and [summary](benchmarks/20261203T004100Z/summary.json).
 - **Luna reasoning effort check.** [Settings and prompt](benchmarks/20261203T003500Z/metadata.json), [raw responses and token usage](benchmarks/20261203T003500Z/responses.jsonl), [case grades](benchmarks/20261203T003500Z/scores.jsonl), and [summary](benchmarks/20261203T003500Z/summary.json).
 - **Transfer ledger.** [Comparison and failures](benchmarks/20261202T211600Z/summary.json), [reference grades](benchmarks/20261202T211600Z/reference-scores.jsonl), [Luna settings](benchmarks/20261202T211600Z/luna/metadata.json), [Luna responses](benchmarks/20261202T211600Z/luna/responses.jsonl), [Luna grades](benchmarks/20261202T211600Z/luna/scores.jsonl), [Haiku settings](benchmarks/20261202T211600Z/haiku/metadata.json), [Haiku responses](benchmarks/20261202T211600Z/haiku/responses.jsonl), and [Haiku grades](benchmarks/20261202T211600Z/haiku/scores.jsonl).
@@ -309,6 +332,7 @@ python3 tools/agent-trials.py benchmarks/terra-scheme-ledger --language scheme-e
 | GNU Guile | C API with a fresh module and compiled procedure per script. [Guile manual](https://www.gnu.org/software/guile/manual/guile.pdf#page=85) | Runtime initialization is process-global. Threads entering Guile must register with the runtime. |
 | Chez Scheme | C API with native compilation and a matching kernel and boot files. [Chez foreign interface](https://cisco.github.io/ChezScheme/csug/foreign.html) | Initialization is process-global. The suite uses a threaded kernel and calls it from one host thread. |
 | Stak Scheme | Rust bytecode compiler and VM with explicit heap sizing and host primitives. [Stak Scheme](https://github.com/raviqqe/stak) | Independent VMs per worker. The adapter polls the VM on its host thread. |
+| Bob's Scheme | Safe Rust bytecode VM with cached procedure handles, typed list and record calls, and direct Rust callbacks. [Bob's Scheme](https://github.com/bobisme/scheme) | Each VM owns its heap and environment. Multi-worker throughput is unmeasured. |
 | Starlark | Rust parser and evaluator with heap-scoped values and macro-registered callbacks. [starlark-rust](https://docs.rs/starlark/latest/starlark/) | Evaluate in independent modules and investigate sharing frozen definitions. |
 | Wren | Vendored C VM via `wrenlet-sys`. The adapter manages class and call handles, slots and foreign method registration directly. [wrenlet-sys](https://docs.rs/crate/wrenlet-sys/0.1.0) | Independent VMs per worker. Wren fibers are cooperative within a VM. [Wren fibers](https://wren.io/concurrency.html) |
 | JavaScript | Vendored QuickJS via `rquickjs`. Rust holds the context for the whole batch and passes native JavaScript arrays. [rquickjs](https://docs.rs/rquickjs/0.15.0/rquickjs/) | Independent runtimes per worker. Within a runtime, context access is serialized. |

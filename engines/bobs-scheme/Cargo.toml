@@ -1,0 +1,10 @@
+[package]
+name = "script-bench-bobs-scheme"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+scheme = { git = "https://github.com/bobisme/scheme", rev = "dce39461e999494651b6b370093a8482e60afaae" }
+script-bench = { path = "../.." }

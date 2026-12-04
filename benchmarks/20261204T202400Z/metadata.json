@@ -1,0 +1,77 @@
+{
+  "started": "2026-12-04T20:23:05.384087+00:00",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    17
+  ],
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "profile": "release",
+  "bobs_scheme_revision": "dce39461e999494651b6b370093a8482e60afaae",
+  "warmup_batches": 16,
+  "regular_samples_per_workload_and_mode": 12,
+  "regular_round_order": [
+    [
+      "bobs-scheme",
+      "lua",
+      "luajit",
+      "steel",
+      "guile",
+      "chez",
+      "starlark",
+      "wren",
+      "quickjs",
+      "rhai"
+    ],
+    [
+      "steel",
+      "guile",
+      "chez",
+      "starlark",
+      "wren",
+      "quickjs",
+      "rhai",
+      "bobs-scheme",
+      "lua",
+      "luajit"
+    ],
+    [
+      "starlark",
+      "wren",
+      "quickjs",
+      "rhai",
+      "bobs-scheme",
+      "lua",
+      "luajit",
+      "steel",
+      "guile",
+      "chez"
+    ]
+  ],
+  "stak_samples_per_workload_and_mode": 5,
+  "lock_sha256_by_adapter": {
+    "bobs-scheme": "26f49fafb79103feb28a94eb75e9586aef6974243e2b9940a37d3e74c68ce375",
+    "lua": "61d54d836d552b6b14e4bb491c9f47b4bddf0a4cfa534372f1f34f542fc37844",
+    "luajit": "3160951707c6b31d9b9e246bb6a5446be296700008c46dd2d00de29da5860e92",
+    "steel": "22a05e1c4113b5d3ea388731430811f2cff133e6b74e06af2c34271b71958af2",
+    "guile": "e2c7ddee595e35ebf62ac3c77b183d147eb96dc05b2b187947c27dce1774ef61",
+    "chez": "a3b5e6140263e33c2c80b7f1d189e29f78953e10654e713d3cb6ecc1e5c292a3",
+    "starlark": "298fecbf4ca1ee2f84e5cc50b39e404350cfee199ebadfcd0fe9c735e7cac469",
+    "wren": "ea148799abde34636c51154f6e8b4ecdc1702e6404dbd5f7e9638edd21980dbd",
+    "quickjs": "42e8decb1227d857fc6c0cdffd70bfaf15d5f85e94bac8e84d002fbee9902e37",
+    "rhai": "d0aab48720933bf2feddd3a488b5797009294861fb9978046d313e6ed59f5811",
+    "stak": "8380fe8ee99b20ea8124adad338e8aca28983b73a8ea3257c5cf9fd0abebbe88"
+  },
+  "binary_sha256_by_adapter": {
+    "bobs-scheme": "1b71eda1d538fdce2eb3a663ae7e6f20c6d3edeaa03f6a4987a9d4790d419a9a",
+    "lua": "4c9a739fddd462b60632e8616d59f38217fa6405a1284801ef182badc150e10c",
+    "luajit": "bc502cb3734a763fe380ed33f92e0ed6f81843d8df82ba1d49fceaece50b3433",
+    "steel": "518e8ca1171891d2097ddcbd0bd37ae58cef46243842cd69c5b91cfd6c07885b",
+    "guile": "03e602097fe3b7af49c38def2cc39738deacf14db1c9a7abdb9460b69ea5d938",
+    "chez": "dfa8860ed38bc7b5ea502195711291a45d21c572c5e7e840870ba6f90594a892",
+    "starlark": "993118af7e7ad7de7eeb9bf5b6190252af565c478e5691ed4df8e2d3d9d0ea1b",
+    "wren": "af546dc21b977ebb99d3274b4a71ece7781837c599d2c8ae5405bae7c54ac745",
+    "quickjs": "8036188cd4dc90cf6e3802550a2a6d63d8ab5fbad59ecc45ca06a48e67ae6c7f",
+    "rhai": "b80cf6cc87b72b98bc97fc98ea94154bd70fbf017b7f6eecc2bec52c37c5b3e2",
+    "stak": "97e2ba1dca8e7edc02c600b04609ec8bceff59e18b2896f380480539b52c4ae8"
+  }
+}

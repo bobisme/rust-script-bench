@@ -1,0 +1,44 @@
+{
+  "20261202T203100Z": {
+    "submissions": 30,
+    "bobs_scheme": 20,
+    "original_four_portable": 20,
+    "all_five_portable": 20
+  },
+  "20261202T205200Z": {
+    "submissions": 30,
+    "bobs_scheme": 30,
+    "original_four_portable": 29,
+    "all_five_portable": 29
+  },
+  "20261202T211100Z": {
+    "submissions": 11,
+    "bobs_scheme": 7,
+    "original_four_portable": 7,
+    "all_five_portable": 7
+  },
+  "20261202T211600Z/luna": {
+    "submissions": 10,
+    "bobs_scheme": 1,
+    "original_four_portable": 1,
+    "all_five_portable": 1
+  },
+  "20261202T211600Z/haiku": {
+    "submissions": 10,
+    "bobs_scheme": 9,
+    "original_four_portable": 8,
+    "all_five_portable": 8
+  },
+  "20261203T003500Z": {
+    "submissions": 9,
+    "bobs_scheme": 0,
+    "original_four_portable": 0,
+    "all_five_portable": 0
+  },
+  "20261203T004100Z": {
+    "submissions": 10,
+    "bobs_scheme": 10,
+    "original_four_portable": 10,
+    "all_five_portable": 10
+  }
+}

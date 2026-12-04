@@ -1,0 +1,816 @@
+{
+  "bobs-scheme": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 1387.0,
+        "p95_ns_per_call": 2784.0,
+        "round_median_range_ns_per_call": [
+          1317.0,
+          1472.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 19.77725,
+        "p95_ns_per_call": 20.4005,
+        "round_median_range_ns_per_call": [
+          19.482,
+          20.8815
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 55443.0,
+        "p95_ns_per_call": 78388.0,
+        "round_median_range_ns_per_call": [
+          55123.0,
+          60902.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 54833.6875,
+        "p95_ns_per_call": 55988.0,
+        "round_median_range_ns_per_call": [
+          51088.0625,
+          90868.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 46114.0,
+        "p95_ns_per_call": 55383.0,
+        "round_median_range_ns_per_call": [
+          45118.0,
+          50425.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 30721.8125,
+        "p95_ns_per_call": 35228.0,
+        "round_median_range_ns_per_call": [
+          30096.5,
+          33335.75
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 23345.5,
+        "p95_ns_per_call": 28182.0,
+        "round_median_range_ns_per_call": [
+          23114.5,
+          25583.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 18035.8125,
+        "p95_ns_per_call": 19191.375,
+        "round_median_range_ns_per_call": [
+          17419.9375,
+          19300.875
+        ]
+      }
+    }
+  },
+  "lua": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 22704.0,
+        "p95_ns_per_call": 36946.0,
+        "round_median_range_ns_per_call": [
+          20651.5,
+          23826.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 77.0985,
+        "p95_ns_per_call": 93.12,
+        "round_median_range_ns_per_call": [
+          75.84899999999999,
+          86.072
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 125073.0,
+        "p95_ns_per_call": 139750.0,
+        "round_median_range_ns_per_call": [
+          115353.5,
+          209004.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 92604.9375,
+        "p95_ns_per_call": 104703.625,
+        "round_median_range_ns_per_call": [
+          91540.0625,
+          101470.0625
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 204472.5,
+        "p95_ns_per_call": 240852.0,
+        "round_median_range_ns_per_call": [
+          201348.0,
+          219625.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 182559.4375,
+        "p95_ns_per_call": 188822.75,
+        "round_median_range_ns_per_call": [
+          166998.625,
+          186582.4375
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 172484.5,
+        "p95_ns_per_call": 198659.0,
+        "round_median_range_ns_per_call": [
+          171623.0,
+          197903.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 156905.3125,
+        "p95_ns_per_call": 158266.75,
+        "round_median_range_ns_per_call": [
+          156598.625,
+          175773.6875
+        ]
+      }
+    }
+  },
+  "luajit": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 23785.5,
+        "p95_ns_per_call": 30867.0,
+        "round_median_range_ns_per_call": [
+          21171.5,
+          30325.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 80.29050000000001,
+        "p95_ns_per_call": 84.567,
+        "round_median_range_ns_per_call": [
+          80.19075000000001,
+          89.37674999999999
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 142248.5,
+        "p95_ns_per_call": 159560.0,
+        "round_median_range_ns_per_call": [
+          141413.0,
+          153926.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 111454.5,
+        "p95_ns_per_call": 113969.0,
+        "round_median_range_ns_per_call": [
+          111372.4375,
+          123988.375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 80937.0,
+        "p95_ns_per_call": 102524.0,
+        "round_median_range_ns_per_call": [
+          71833.0,
+          119875.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 33802.0,
+        "p95_ns_per_call": 37078.25,
+        "round_median_range_ns_per_call": [
+          31754.625,
+          37476.3125
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 210731.0,
+        "p95_ns_per_call": 224898.0,
+        "round_median_range_ns_per_call": [
+          204001.5,
+          228403.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 187871.875,
+        "p95_ns_per_call": 191261.375,
+        "round_median_range_ns_per_call": [
+          177147.625,
+          192303.5625
+        ]
+      }
+    }
+  },
+  "steel": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 69973048.5,
+        "p95_ns_per_call": 71099047.0,
+        "round_median_range_ns_per_call": [
+          69756894.0,
+          77195639.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 104.983,
+        "p95_ns_per_call": 107.031,
+        "round_median_range_ns_per_call": [
+          104.6875,
+          114.0015
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 73926403.5,
+        "p95_ns_per_call": 75823261.0,
+        "round_median_range_ns_per_call": [
+          72652868.0,
+          81136686.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 2241327.625,
+        "p95_ns_per_call": 2277662.25,
+        "round_median_range_ns_per_call": [
+          2217054.25,
+          2278133.0625
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 73242651.0,
+        "p95_ns_per_call": 74388194.0,
+        "round_median_range_ns_per_call": [
+          72316578.0,
+          73850524.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 1262179.8125,
+        "p95_ns_per_call": 1273437.25,
+        "round_median_range_ns_per_call": [
+          1259635.25,
+          1270199.3125
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 73805020.5,
+        "p95_ns_per_call": 74823226.0,
+        "round_median_range_ns_per_call": [
+          71829040.0,
+          73845632.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 316653.0,
+        "p95_ns_per_call": 318292.375,
+        "round_median_range_ns_per_call": [
+          315127.5,
+          319042.25
+        ]
+      }
+    }
+  },
+  "guile": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 25631290.0,
+        "p95_ns_per_call": 27170985.0,
+        "round_median_range_ns_per_call": [
+          25604300.0,
+          26257276.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 115.01775,
+        "p95_ns_per_call": 118.2225,
+        "round_median_range_ns_per_call": [
+          111.80575,
+          116.23975
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 29631570.5,
+        "p95_ns_per_call": 30781123.0,
+        "round_median_range_ns_per_call": [
+          29501324.5,
+          29786027.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 158906.4375,
+        "p95_ns_per_call": 159762.75,
+        "round_median_range_ns_per_call": [
+          155764.8125,
+          161338.25
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 45525885.0,
+        "p95_ns_per_call": 49486489.0,
+        "round_median_range_ns_per_call": [
+          44797204.5,
+          45767121.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 89480.125,
+        "p95_ns_per_call": 475071.75,
+        "round_median_range_ns_per_call": [
+          88260.25,
+          89904.625
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 31243989.5,
+        "p95_ns_per_call": 31999125.000000004,
+        "round_median_range_ns_per_call": [
+          31145015.0,
+          31716195.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 33577.3125,
+        "p95_ns_per_call": 39833.75,
+        "round_median_range_ns_per_call": [
+          33450.9375,
+          33722.5625
+        ]
+      }
+    }
+  },
+  "chez": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 30906677.5,
+        "p95_ns_per_call": 32212545.000000004,
+        "round_median_range_ns_per_call": [
+          30509901.0,
+          30982441.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 73.44550000000001,
+        "p95_ns_per_call": 82.6095,
+        "round_median_range_ns_per_call": [
+          73.08975000000001,
+          75.91175
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 31773466.0,
+        "p95_ns_per_call": 32672908.0,
+        "round_median_range_ns_per_call": [
+          31326058.0,
+          32778566.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 92793.25,
+        "p95_ns_per_call": 93183.875,
+        "round_median_range_ns_per_call": [
+          91948.875,
+          93012.9375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 31752885.0,
+        "p95_ns_per_call": 33548555.0,
+        "round_median_range_ns_per_call": [
+          31591362.5,
+          31800581.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 50478.375,
+        "p95_ns_per_call": 56402.375,
+        "round_median_range_ns_per_call": [
+          50375.125,
+          50567.25
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 30930513.5,
+        "p95_ns_per_call": 31976070.000000004,
+        "round_median_range_ns_per_call": [
+          30481463.0,
+          31792559.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 27435.0,
+        "p95_ns_per_call": 28391.5,
+        "round_median_range_ns_per_call": [
+          27234.625,
+          27708.5625
+        ]
+      }
+    }
+  },
+  "starlark": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 5698.0,
+        "p95_ns_per_call": 25058.0,
+        "round_median_range_ns_per_call": [
+          5638.5,
+          5728.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 31.812749999999998,
+        "p95_ns_per_call": 33.8005,
+        "round_median_range_ns_per_call": [
+          31.5375,
+          43.067
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 341488.5,
+        "p95_ns_per_call": 355204.0,
+        "round_median_range_ns_per_call": [
+          340442.0,
+          555771.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 320344.125,
+        "p95_ns_per_call": 331438.375,
+        "round_median_range_ns_per_call": [
+          319250.0625,
+          324746.4375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 154097.0,
+        "p95_ns_per_call": 162785.0,
+        "round_median_range_ns_per_call": [
+          151417.5,
+          158077.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 145212.75,
+        "p95_ns_per_call": 179865.375,
+        "round_median_range_ns_per_call": [
+          143080.1875,
+          148565.25
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 105824.5,
+        "p95_ns_per_call": 116826.0,
+        "round_median_range_ns_per_call": [
+          103360.5,
+          106836.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 101470.125,
+        "p95_ns_per_call": 155422.375,
+        "round_median_range_ns_per_call": [
+          96141.4375,
+          102664.375
+        ]
+      }
+    }
+  },
+  "wren": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 191338.0,
+        "p95_ns_per_call": 233891.0,
+        "round_median_range_ns_per_call": [
+          189895.5,
+          199790.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 36.9905,
+        "p95_ns_per_call": 39.6545,
+        "round_median_range_ns_per_call": [
+          36.835499999999996,
+          37.909499999999994
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 732496.5,
+        "p95_ns_per_call": 758150.0,
+        "round_median_range_ns_per_call": [
+          719607.5,
+          747503.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 562684.8125,
+        "p95_ns_per_call": 595091.125,
+        "round_median_range_ns_per_call": [
+          530066.4375,
+          579590.9375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 569466.0,
+        "p95_ns_per_call": 605891.0,
+        "round_median_range_ns_per_call": [
+          559456.0,
+          605010.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 392435.6875,
+        "p95_ns_per_call": 400604.875,
+        "round_median_range_ns_per_call": [
+          381995.5625,
+          394633.4375
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 333531.5,
+        "p95_ns_per_call": 357258.0,
+        "round_median_range_ns_per_call": [
+          322259.0,
+          337057.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 131758.0625,
+        "p95_ns_per_call": 135149.5,
+        "round_median_range_ns_per_call": [
+          129805.75,
+          136522.8125
+        ]
+      }
+    }
+  },
+  "quickjs": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 54046.5,
+        "p95_ns_per_call": 75644.0,
+        "round_median_range_ns_per_call": [
+          53100.0,
+          55929.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 121.06475,
+        "p95_ns_per_call": 140.4465,
+        "round_median_range_ns_per_call": [
+          117.42425,
+          137.77974999999998
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 341654.0,
+        "p95_ns_per_call": 379891.0,
+        "round_median_range_ns_per_call": [
+          339460.5,
+          347567.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 286334.8125,
+        "p95_ns_per_call": 291612.125,
+        "round_median_range_ns_per_call": [
+          285225.6875,
+          290497.4375
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 329515.5,
+        "p95_ns_per_call": 357608.0,
+        "round_median_range_ns_per_call": [
+          322760.5,
+          332094.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 237313.75,
+        "p95_ns_per_call": 240958.5,
+        "round_median_range_ns_per_call": [
+          234509.5,
+          238857.9375
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 415214.0,
+        "p95_ns_per_call": 425470.0,
+        "round_median_range_ns_per_call": [
+          411629.0,
+          419926.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 355429.4375,
+        "p95_ns_per_call": 371610.0,
+        "round_median_range_ns_per_call": [
+          353991.625,
+          368418.9375
+        ]
+      }
+    }
+  },
+  "rhai": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 92899.5,
+        "p95_ns_per_call": 153841.0,
+        "round_median_range_ns_per_call": [
+          84276.5,
+          95519.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 187.5445,
+        "p95_ns_per_call": 189.986,
+        "round_median_range_ns_per_call": [
+          184.4245,
+          187.94275
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 3448465.0,
+        "p95_ns_per_call": 3622998.0,
+        "round_median_range_ns_per_call": [
+          3442475.5,
+          3561635.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 3371019.4375,
+        "p95_ns_per_call": 3411190.5,
+        "round_median_range_ns_per_call": [
+          3350666.9375,
+          3565203.875
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 1664898.5,
+        "p95_ns_per_call": 1762270.0,
+        "round_median_range_ns_per_call": [
+          1659005.0,
+          1672499.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 1522574.375,
+        "p95_ns_per_call": 1531342.625,
+        "round_median_range_ns_per_call": [
+          1516450.75,
+          1573444.6875
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 737203.5,
+        "p95_ns_per_call": 831861.0,
+        "round_median_range_ns_per_call": [
+          728360.0,
+          740323.5
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 640781.6875,
+        "p95_ns_per_call": 659132.375,
+        "round_median_range_ns_per_call": [
+          634856.5,
+          649657.4375
+        ]
+      }
+    }
+  },
+  "stak": {
+    "dispatch": {
+      "cold": {
+        "median_ns_per_call": 2387828969.0,
+        "p95_ns_per_call": 2493249174.0,
+        "round_median_range_ns_per_call": [
+          2387828969.0,
+          2387828969.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 118.002,
+        "p95_ns_per_call": 122.0335,
+        "round_median_range_ns_per_call": [
+          118.002,
+          118.002
+        ]
+      }
+    },
+    "arithmetic": {
+      "cold": {
+        "median_ns_per_call": 2530208849.0,
+        "p95_ns_per_call": 2568622886.0,
+        "round_median_range_ns_per_call": [
+          2530208849.0,
+          2530208849.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 5950518.5,
+        "p95_ns_per_call": 5981309.875,
+        "round_median_range_ns_per_call": [
+          5950518.5,
+          5950518.5
+        ]
+      }
+    },
+    "histogram": {
+      "cold": {
+        "median_ns_per_call": 2464616268.0,
+        "p95_ns_per_call": 2498686114.0,
+        "round_median_range_ns_per_call": [
+          2464616268.0,
+          2464616268.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 12219601.125,
+        "p95_ns_per_call": 12391598.5,
+        "round_median_range_ns_per_call": [
+          12219601.125,
+          12219601.125
+        ]
+      }
+    },
+    "host-calls": {
+      "cold": {
+        "median_ns_per_call": 2386109250.0,
+        "p95_ns_per_call": 2411886413.0,
+        "round_median_range_ns_per_call": [
+          2386109250.0,
+          2386109250.0
+        ]
+      },
+      "warm": {
+        "median_ns_per_call": 773495.5,
+        "p95_ns_per_call": 774073.875,
+        "round_median_range_ns_per_call": [
+          773495.5,
+          773495.5
+        ]
+      }
+    }
+  }
+}
