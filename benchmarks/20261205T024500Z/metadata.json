@@ -1,0 +1,37 @@
+{
+  "started": "2026-12-05T02:45:33.558748+00:00",
+  "cpu": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    17
+  ],
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)\nbinary: rustc\ncommit-hash: 0ef1bc386059596dada8fb65b50425aab2ea637a\ncommit-date: 2026-11-09\nhost: x86_64-unknown-linux-gnu\nrelease: 1.100.0\nLLVM version: 23.1.5",
+  "samples_per_workload_and_mode": 12,
+  "warmup_batches": 16,
+  "round_order": [
+    [
+      "rune",
+      "rhai",
+      "bobs-scheme"
+    ],
+    [
+      "rhai",
+      "bobs-scheme",
+      "rune"
+    ],
+    [
+      "bobs-scheme",
+      "rune",
+      "rhai"
+    ]
+  ],
+  "lock_sha256_by_adapter": {
+    "rune": "538e85d16601ff751cd621e7820d28b3375e00bd8f8bacde559bea4f06686bf7",
+    "rhai": "d0aab48720933bf2feddd3a488b5797009294861fb9978046d313e6ed59f5811",
+    "bobs-scheme": "26f49fafb79103feb28a94eb75e9586aef6974243e2b9940a37d3e74c68ce375"
+  },
+  "binary_sha256_by_adapter": {
+    "rune": "7264a321f852ff44997563c6f76f9f43d7fcb7cc179c906125b2b130e0d62fe5",
+    "rhai": "45080ea481a3ac46d0a9fb123dcab8f9bacc7ce335cd414fe30bbf5b7583c808",
+    "bobs-scheme": "44988af25c535124cc576afc7ea84fe5718f1e0bc8f3b69290a2cfa2ea8fb19e"
+  }
+}

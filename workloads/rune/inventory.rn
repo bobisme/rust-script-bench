@@ -1,0 +1,12 @@
+pub fn run(n, items) {
+    let stock = 0;
+    let accepted = 0;
+    for item in items {
+        let next = stock + item;
+        if item != 0 && next >= 0 && next <= n {
+            stock = next;
+            accepted += 1;
+        }
+    }
+    101 * stock + accepted
+}

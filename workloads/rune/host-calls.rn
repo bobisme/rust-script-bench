@@ -1,0 +1,7 @@
+pub fn run(n, items) {
+    let sum = 0;
+    for i in 0..n {
+        sum += host_step(i, i);
+    }
+    sum
+}

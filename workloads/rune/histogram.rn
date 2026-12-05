@@ -1,0 +1,15 @@
+pub fn run(n, items) {
+    let counts = [];
+    for _ in 0..n {
+        counts.push(0);
+    }
+    for item in items {
+        let index = item % n;
+        counts[index] = counts[index] + 1;
+    }
+    let total = 0;
+    for count in counts {
+        total += count * count;
+    }
+    total
+}

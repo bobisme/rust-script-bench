@@ -1,0 +1,26 @@
+pub fn run(n, items) {
+    let balance = [];
+    for _ in 0..(n + 1) {
+        balance.push(10);
+    }
+    let total = 0;
+    let index = 0;
+    for event in items {
+        let sender = event[0];
+        let recipient = event[1];
+        let amount = event[2];
+        if sender != recipient && amount > 0 && amount <= balance[sender] {
+            let proposed = balance[sender] - amount;
+            if host_authorize(sender, proposed) == 1 {
+                balance[sender] = proposed;
+                balance[recipient] = balance[recipient] + amount;
+                total += host_audit(index, balance[recipient]);
+            }
+        }
+        index += 1;
+    }
+    for account in 1..=n {
+        total += account * balance[account];
+    }
+    total
+}

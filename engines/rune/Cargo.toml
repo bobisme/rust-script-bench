@@ -1,0 +1,10 @@
+[package]
+name = "script-bench-rune"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+anyhow = "1"
+rune = "=0.14.2"
+script-bench = { path = "../.." }

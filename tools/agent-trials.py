@@ -26,6 +26,7 @@ ENGINES = {
     "wren": ("wren",),
     "quickjs": ("quickjs",),
     "rhai": ("rhai",),
+    "rune": ("rune",),
 }
 CODEX = [
     "codex", "exec", "--json", "--ephemeral", "--ignore-user-config",
@@ -309,7 +310,7 @@ def main():
     action.add_argument("--repair-from", type=Path, nargs="+", help="Repair failed first attempts")
     parser.add_argument("--cli", choices=("codex", "claude"), default="codex")
     parser.add_argument("--language", action="append", choices=ENGINES,
-                        help="Select a language or engine family. Defaults to all six.")
+                        help="Select a language or engine family. Defaults to all languages.")
     parser.add_argument("--task", action="append", choices=AVAILABLE_TASKS,
                         help="Select a task. Defaults to the three starter tasks.")
     parser.add_argument("--repeats", type=int, default=10)

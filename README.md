@@ -15,6 +15,7 @@ Use a recent Rust toolchain and a C compiler. Each adapter builds independently 
 ./script-bench lua-engines bench --samples 25 --warmup-batches 16
 ./script-bench stak bench --samples 5 --warmup-batches 16
 ./script-bench bobs-scheme bench --json
+./script-bench rune bench --json
 ./script-bench quickjs bench --workload dispatch --json
 
 mkdir -p results
@@ -86,6 +87,8 @@ Each timing cell is the **median / p95** per invocation. Both statistics are med
 
 Bob's Scheme had the lowest reported median and p95 in all eight workload and mode combinations. Warm histogram was the closest comparison. Bob's Scheme and LuaJIT had medians of 30.72 µs and 33.80 µs, and their round-median ranges overlapped.
 
+Rune 0.14.2 was measured in a December 5 UTC follow-up on the same CPU and toolchain, with three rotated rounds at 12 samples and 16 warmup batches. The follow-up reran Rhai and Bob's Scheme alongside Rune. Rune had lower warm medians than Rhai on all four workloads and higher cold medians. The tables retain the eleven-engine refresh values for the other adapters. [Matched follow-up results](benchmarks/20261205T024500Z/summary.json)
+
 ### Cold timing
 
 All columns are in microseconds and include initialization, source load, and the first invocation.
@@ -103,6 +106,7 @@ All columns are in microseconds and include initialization, source load, and the
 | Wren | 191.34 / 233.89 | 732.50 / 758.15 | 569.47 / 605.89 | 333.53 / 357.26 |
 | QuickJS | 54.05 / 75.64 | 341.65 / 379.89 | 329.52 / 357.61 | 415.21 / 425.47 |
 | Rhai | 92.90 / 153.84 | 3,448.47 / 3,623.00 | 1,664.90 / 1,762.27 | 737.20 / 831.86 |
+| Rune | 2,455.38 / 2,784.23 | 4,880.05 / 5,217.59 | 3,912.42 / 4,808.72 | 2,370.05 / 3,398.88 |
 
 ### Warm timing
 
@@ -119,11 +123,12 @@ All columns are in microseconds and include initialization, source load, and the
 | Wren | 36.99 / 39.65 | 562.68 / 595.09 | 392.44 / 400.60 | 131.76 / 135.15 |
 | QuickJS | 121.06 / 140.45 | 286.33 / 291.61 | 237.31 / 240.96 | 355.43 / 371.61 |
 | Rhai | 187.54 / 189.99 | 3,371.02 / 3,411.19 | 1,522.57 / 1,531.34 | 640.78 / 659.13 |
+| Rune | 107.34 / 114.26 | 1,731.73 / 1,932.66 | 1,559.48 / 1,597.01 | 444.72 / 457.28 |
 
 ### Build and deployment footprint
 
 Sizes are in MiB. The executable includes the common harness. Shared libraries are summed per adapter and may be shared on disk. Guile's data column measures the installed support tree.
-These measurements come from the eleven-engine refresh and include the transfer-ledger bindings. Bob's Scheme is fetched from Git, so its dependency has no registry archive size.
+These measurements come from the eleven-engine refresh and the Rune follow-up. They include the transfer-ledger bindings. Bob's Scheme is fetched from Git, so its dependency has no registry archive size.
 
 | Adapter | Normal / build-only packages | Crate archives | Executable | Runtime data | Shared libraries (count / MiB) | External build files | Adapter lines |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -138,14 +143,17 @@ These measurements come from the eleven-engine refresh and include the transfer-
 | Wren | 1 / 3 | 0.31 | 1.79 | 0.00 | 4 / 3.75 | 0.00 | 238 |
 | QuickJS | 8 / 3 | 2.73 | 3.07 | 0.00 | 4 / 3.75 | 0.00 | 91 |
 | Rhai | 17 / 2 | 1.59 | 6.55 | 0.00 | 4 / 3.75 | 0.00 | 76 |
+| Rune | 34 / 2 | 5.00 | 9.20 | 0.00 | 4 / 3.75 | 0.00 | 81 |
 
 ### Correctness
 
 In the starter run, reference submissions passed all **930 checks** across the ten original adapters. Each adapter passed 12 public and 81 held-back cases across the three tasks.
 
+Rune's reference scripts passed all **124 checks** across the four tasks, including the callback traces. [Rune reference grades](benchmarks/20261205T024500Z/reference-scores.jsonl)
+
 #### Agent first attempts
 
-Each run uses **180 fresh sessions**, ten per task and language. Each session receives the task, host ABI, and four public examples. We disable agent tools and grade the first response in a separate sandbox. A submission passes if all 27 held-back cases pass, including the callback contract on Host filter. The runner unwraps a single enclosing Markdown code fence when present.
+The original starter runs used **180 fresh sessions**, ten per task and language. Each session receives the task, host ABI, and four public examples. We disable agent tools and grade the first response in a separate sandbox. A submission passes if all 27 held-back cases pass, including the callback contract on Host filter. The runner unwraps a single enclosing Markdown code fence when present.
 
 ##### GPT-6-Luna
 
@@ -264,6 +272,7 @@ Bob's Scheme passed all 31 public and held-back transfer-ledger reference checks
 
 Published CLI transcripts use anonymized session identifiers and local paths. They preserve the prompts, model responses, token counts, and grades. Account rate-limit events and local CLI metadata are omitted.
 
+- **Rune follow-up.** [Run settings](benchmarks/20261205T024500Z/metadata.json), [timing samples](benchmarks/20261205T024500Z/performance.jsonl), [timing summary](benchmarks/20261205T024500Z/summary.json), [footprint report](benchmarks/20261205T024500Z/footprint.jsonl), and [reference grades](benchmarks/20261205T024500Z/reference-scores.jsonl).
 - **Eleven-engine refresh and Bob's Scheme replay.** [Run settings](benchmarks/20261204T202400Z/metadata.json), [timing samples](benchmarks/20261204T202400Z/performance.jsonl), [timing summary](benchmarks/20261204T202400Z/summary.json), [footprint reports](benchmarks/20261204T202400Z/footprint.jsonl), [ledger reference grades](benchmarks/20261204T202400Z/reference-scores.jsonl), [replay grades](benchmarks/20261204T202400Z/scheme-replay-scores.jsonl), and [replay summary](benchmarks/20261204T202400Z/scheme-replay-summary.json).
 - **GPT-6.1 Terra Scheme ledger.** [Settings and prompt](benchmarks/20261203T004100Z/metadata.json), [raw responses and token usage](benchmarks/20261203T004100Z/responses.jsonl), [case grades](benchmarks/20261203T004100Z/scores.jsonl), and [summary](benchmarks/20261203T004100Z/summary.json).
 - **Luna reasoning effort check.** [Settings and prompt](benchmarks/20261203T003500Z/metadata.json), [raw responses and token usage](benchmarks/20261203T003500Z/responses.jsonl), [case grades](benchmarks/20261203T003500Z/scores.jsonl), and [summary](benchmarks/20261203T003500Z/summary.json).
@@ -313,7 +322,7 @@ For a comparative run:
 
 The first three tasks use flat integer sequences. Transfer ledger sends a nested sequence of records, maintains state across events, and verifies both callback names and their arguments in order. It treats host denial as a state transition that must leave both accounts unchanged.
 
-With all ten release adapters built in `target/release`, the first-attempt runner uses `codex exec` or `claude --print` and grades scripts with `bwrap` and `prlimit` on Linux. It needs the Chez boot files at the path used to build that adapter. Use a new archive directory for each run.
+With the release adapters built in `target/release`, the first-attempt runner uses `codex exec` or `claude --print` and grades scripts with `bwrap` and `prlimit` on Linux. It needs the Chez boot files at the path used to build that adapter. Use a new archive directory for each run.
 
 ```sh
 python3 tools/agent-trials.py benchmarks/luna-run --model gpt-6-luna --jobs 10
@@ -337,5 +346,6 @@ python3 tools/agent-trials.py benchmarks/terra-scheme-ledger --language scheme-e
 | Wren | Vendored C VM via `wrenlet-sys`. The adapter manages class and call handles, slots and foreign method registration directly. [wrenlet-sys](https://docs.rs/crate/wrenlet-sys/0.1.0) | Independent VMs per worker. Wren fibers are cooperative within a VM. [Wren fibers](https://wren.io/concurrency.html) |
 | JavaScript | Vendored QuickJS via `rquickjs`. Rust holds the context for the whole batch and passes native JavaScript arrays. [rquickjs](https://docs.rs/rquickjs/0.15.0/rquickjs/) | Independent runtimes per worker. Within a runtime, context access is serialized. |
 | Rhai | Rust-native engine with typed callback registration and reusable ASTs. [Rhai embedding guide](https://rhai.rs/book/engine/call-fn.html) | Independent engines per worker and the cost of the optional `sync` feature. |
+| Rune | Rust bytecode VM with a reusable compiled unit, typed Rust callbacks, and dynamic vectors for input. [Rune](https://github.com/rune-rs/rune) | Independent VMs per worker. Multi-worker throughput is unmeasured. |
 
 This suite times a single worker. Useful follow-up metrics are per-VM memory after loading, throughput with 1/2/4 independent VMs, and how much host code it takes to expose and validate a real typed API.

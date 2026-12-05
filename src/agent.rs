@@ -291,6 +291,7 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
             .replace("List of integers", "List of three-integer Lists")
             .replace("Array of numbers", "Array of three-number Arrays")
             .replace("array of integers", "array of three-integer arrays")
+            .replace("vector of integers", "vector of three-integer vectors")
             .replace(
                 "table of integers",
                 "table of dense 1-based three-integer tables",

@@ -1,0 +1,14 @@
+pub fn run(n, items) {
+    let total = 0;
+    let index = 0;
+    for item in items {
+        if item > 0 {
+            let value = host_step(item, index);
+            if value >= n {
+                total += value;
+            }
+        }
+        index += 1;
+    }
+    total
+}
