@@ -1,0 +1,60 @@
+{
+  "started": "2026-12-07T00:41:55.458579+00:00",
+  "base_commit": "01a71a57dbe2170795763a71fc5f392c9e04d1b9",
+  "build": "release, locked, local changes",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cpu_model": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    17
+  ],
+  "plans": [
+    [
+      "heap-lifetime",
+      2048,
+      16
+    ],
+    [
+      "module-package",
+      24,
+      4
+    ],
+    [
+      "entity-query",
+      128,
+      12
+    ],
+    [
+      "suspend-resume",
+      3,
+      0
+    ]
+  ],
+  "order": [
+    "lua",
+    "luajit",
+    "scheme",
+    "guile",
+    "chez",
+    "stak",
+    "bobs-scheme",
+    "starlark",
+    "wren",
+    "quickjs",
+    "rhai",
+    "rune"
+  ],
+  "adapter_sha256": {
+    "lua": "a6eea936adf79cfa8e7155c47bc5a1cb563e8a4ef9e0cf3e3bb555dcde9d78ce",
+    "luajit": "2d1e9acdce4ab90d14993f24a3fe9c9f57f7c9db300c160ca26689cb33d868cd",
+    "scheme": "7ab12786ca589b29b6138ca6364ef7e6fe6bf966cfce3eb053660074912c112f",
+    "guile": "281bb46c46ac549b18f0aab36ea45d22d0deda811579bbf333cf71b212333787",
+    "chez": "a1f57beb7a8f63c8991a74bbd0e7bb0e6240983dfee14cd77b682301ac7f5a57",
+    "stak": "92de2701602042812bf48181692aa17cf7630d8126bf61313403a951796d5227",
+    "bobs-scheme": "3d5e9418194e94342bf503c266bdc65d18856dd0139d59512e823a129b5849d2",
+    "starlark": "c9cabea48e21c6258c752e1cf59326972f6ba8a635adcd51b56b2b4c16e5954e",
+    "wren": "cea791d3954bb4f80988562ff35e6cb08b1a97cdabe4cbd4802d88b7f2ea8f11",
+    "quickjs": "a0c5de61e37dbe117d4251d72fd47676c2b5736a7d54634285dbcb83649e45ff",
+    "rhai": "3fce7eb0ba41a5c3be02a36c148266a6fde6e0b3c20cec92a5606f6efbbbe34c",
+    "rune": "3332dcfb9ac62a25b219243c3cf04531c63e000e32eb4237d711cd8592bce5ab"
+  }
+}

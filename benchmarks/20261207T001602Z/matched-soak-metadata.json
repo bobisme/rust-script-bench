@@ -1,0 +1,48 @@
+{
+  "started": "2026-12-07T00:20:43.626176+00:00",
+  "cpu_model": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "seconds_per_scenario_and_worker_count": 2,
+  "offered_requests_per_second": 4000,
+  "worker_counts": [
+    1,
+    4
+  ],
+  "order": [
+    "starlark",
+    "chez",
+    "wren",
+    "luajit",
+    "lua",
+    "quickjs",
+    "rune",
+    "rhai",
+    "steel",
+    "guile",
+    "bobs-scheme",
+    "stak"
+  ],
+  "adapter_sha256": {
+    "starlark": "68f243dbee6e4818d1dee77934ef956d005f9c8961ee39609bc1b378ac4a76a9",
+    "chez": "4c4bd64939b2a3d407fbfa93d51327b60db189627164c68e443ea51f8e5780f9",
+    "wren": "48714bea8f77bc9fae362c80572d5cd8b974c378eca4bed59963df49f6b91ddf",
+    "luajit": "7c03c477f823cf593e9c5f83319d8b8ab45a13488ff8d17fc065d37cb1d75c35",
+    "lua": "3b9479a9edcdbe68fc68ab736e9cd572adbf00a7d67ecb35b084fd69b859f5cd",
+    "quickjs": "0eb561376be3b4b0e24064e4dd4bc5dc5ae01e22c9b9a086cc705b1635c16446",
+    "rune": "6c53d2addcba4ab31dd55a258819cbabfdbfc19afc8dad71b103209eb077c649",
+    "rhai": "1ade2bbf0407f526624ed2d1ac1fda43a19eeb46b95299c9ff8914dd33f45bb0",
+    "steel": "08b1533675e1b171f63a1bc3bef6677af568c5b76759cd27d6340c7b063b7b2c",
+    "guile": "419218a1034bfcc563a4823da8bd568cc3731090169a5b8068549399b4da76b5",
+    "bobs-scheme": "e78d849f7b22912e749771d904e8199afd10ecc229234490b754c2932dc4fdbc",
+    "stak": "30520fc8a96baa4b6bf44763adcba834635bd044bee3185022e9f68adae8ed63"
+  }
+}

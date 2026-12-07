@@ -1,0 +1,14 @@
+pub fn run(n, items) {
+    let levels = #{"INFO": "info", "WARN": "warn", "ERR": "error"};
+    let services = #{"http-api": "web", "worker-api": "jobs"};
+    let output = [];
+    for row in items {
+        if let Some(level) = levels.get(row[1]) {
+            let service = services.get(row[0]).unwrap_or(row[0]);
+            let region = if row.len() == 4 && row[3] != "" { row[3] } else { "unknown" };
+            let message = if row[2].starts_with("token=") { "[redacted]" } else { row[2] };
+            output.push([service, level, region, message]);
+        }
+    }
+    output
+}

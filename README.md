@@ -17,6 +17,7 @@ Use a recent Rust toolchain and a C compiler. Each adapter builds independently 
 ./script-bench bobs-scheme bench --json
 ./script-bench rune bench --json
 ./script-bench quickjs bench --workload dispatch --json
+./script-bench all bench --workload gameplay-tick --samples 25 --warmup-batches 16 --json
 
 mkdir -p results
 ./script-bench all bench --json > results/performance.jsonl
@@ -49,14 +50,47 @@ Bob's Scheme uses a pinned Git dependency and requires no native dependencies of
 | `arithmetic` | 20,000 updates to a modular accumulator | Loop, multiply, add, remainder |
 | `histogram` | Marshal 8,192 integers, count into 64 buckets, sum squared counts | Rust-to-script input conversion, iteration, indexed mutation |
 | `host-calls` | 4,096 calls to the same Rust function and sum the results | Script-to-Rust callback throughput, including the common callback's arithmetic and trace-disabled check |
+| `transfer-ledger` | Process 12 or 100 transfers across eight accounts | Nested integer records, skipped and denied transfers, balance changes, authorization and audit callbacks |
+| `gameplay-tick` | Replay 256 ticks with 64 workers, idle stretches, and bursts | Host-owned pending jobs and inventories, state across calls, and dispatch per tick versus dispatch per event |
+| `telemetry-transform` | Transform 128 decoded log records | String lookups, severity filtering, service aliases, optional region, redaction, and structured output |
+| `build-rules` | Plan the requested output from a 97-target dependency graph in debug and release | Shared prerequisites, unreachable targets, configuration overrides, and an ordered action plan |
+| `steering` | Compute 512 velocity vectors from positions, goals, and nearby obstacles | Native floating-point records, local attraction and avoidance, and structured numeric output checked to an absolute tolerance of 1e-10 per component |
 
 Cold latency covers fresh engine creation, host registration, script parsing and loading, and the first call. It excludes engine teardown and process creation. For most adapters, one untimed cold call primes process-wide initialization before timing fresh runtimes. Guile and Chez have process-global runtimes, so their timer runs inside a fresh process for each cold sample. JSON records this distinction in `cold_isolation`.
 
-Warm latency batches repeated calls on one loaded engine after three untimed batches by default. Use the same higher `--warmup-batches` count across engines to give JITs time to compile. Each call creates its native input sequence and extracts an integer result. Starlark looks up the rooted entry in its module each time to allow GC. JSON includes min, median, nearest-rank p95, sample values, batch size, and the checked checksum. The warm p95 is over batch averages. The workloads keep normal runtime and collection behavior enabled.
+Warm latency batches repeated calls on one loaded engine after three untimed batches by default. Use the same higher `--warmup-batches` count across engines to give JITs time to compile. Rust marshals native input sequences and extracts the result on every call. Starlark looks up the rooted entry in its module each time to allow GC. JSON includes min, median, nearest-rank p95, sample values, batch size, and the checked checksum. The warm p95 is over batch averages. The workloads keep normal runtime and collection behavior enabled.
 
-These timings characterize the selected engine and Rust adapter together. Compare arithmetic, dispatch, and data-heavy results individually. Use the dispatch row for the least work inside the script and the arithmetic row for the most direct interpreter comparison.
+The ledger verifies the exact authorization and audit trace in an untimed call. Telemetry and build rules exchange native nested sequences of UTF-8 strings and compare every output field with a Rust oracle outside the timer. The structured checksums identify the expected outputs in JSON. Both ledger sizes and both build configurations produce separate rows with a `profile` field. Bob's Scheme uses the pinned engine's public Scheme string constructor and datum writer for structured calls. Its adapter decodes the written result and explicitly collects the heap every 16 structured calls. Stak's bridge copies input into the running VM and decodes the result before it resumes Rust.
+
+Gameplay reports warm p50 and nearest-rank p99 over individual ticks, plus events per second over the sum of timed tick work. Each sample replays the same seeded 256 ticks. The per-tick mode calls the script even on idle ticks. The per-event mode makes one call for each event on a tick and zero on idle ticks. Both modes use the same trace and validate ordered commands and final world state. Times include marshaling, the script, and application of host commands. Runtime loading, world resets, and validation fall outside the tick timings. JSON places these metrics in `tick_replay`.
+
+These timings characterize the selected engine and Rust adapter together. Use dispatch for the shortest host-to-script call and arithmetic for a tight numeric loop. Compare the application workloads individually because they exercise different combinations of logic, host calls, and data conversion.
 
 Stak compiles the submitted source in-process for each cold load. Warm calls resume the same loaded VM through Scheme primitives for receiving arguments and returning results, so those timings include the two bridge crossings. The adapter uses a 262,144-value runtime heap and the published compiler's default allocation settings.
+
+### Lifecycle and embedding workloads
+
+Select these workloads explicitly. Outputs include p50, nearest-rank p99, and the maximum for timed distributions.
+
+```sh
+./script-bench all bench --workload structured-round-trip --samples 48 --json
+./script-bench all bench --workload hot-reload --samples 3 --json
+./script-bench all bench --workload execution-budget --json
+./script-bench lua bench --workload vm-soak --soak-workers 1,2,4,8 --soak-seconds 30 --soak-rate 1000 --json
+./script-bench all bench --workload heap-lifetime --samples 4096 --warmup-batches 16 --json
+./script-bench starlark bench --workload module-package --samples 25 --json
+./script-bench all bench --workload entity-query --samples 25 --json
+./script-bench all bench --workload suspend-resume --samples 3 --json
+```
+
+- **Structured round trip.** The identity script and the checked telemetry transform both receive the same 1, 32, or 512 records. The harness measures end-to-end latency on one set of calls and marshaling, script execution, and result extraction on a second set. Each phase reports its own distribution. The transform can return fewer rows than the identity script.
+- **Hot reload.** Start with the old settlement policy and 64 workers with pending jobs. Reject a syntax error, roll back an incompatible candidate that stages a partial change, and check that the old policy still handles the next tick. Migrate a checked saved snapshot into a fresh candidate VM and check its first and subsequent ticks. Timings cover rejection, rollback, fallback, activation, and the entire first tick after migration.
+- **Execution budget.** Compare the same ledger wrapper with the limiter disabled and enabled. Both the control and the rejection probe marshal 12 records. The rejection probe repeats the ledger inside the guest. The harness verifies that published balances and audit entries survive rejection and that the same VM handles a subsequent request. Results report the limiter and its native setting. Units differ across engines, and the LuaJIT metered mode uses its interpreter. Stak and Wren report an unsupported result. These measurements exercise the checked script and host bindings.
+- **VM soak.** Run checked gameplay and telemetry independently with one child process per VM, including on process-global engines. The driver offers the same burst schedule at each worker count. Latency runs from scheduled arrival through the checked response and includes queueing and IPC. Reports include offered requests, on-time and late completions, summed child RSS over time, and RSS before load, after retirement, and after recreation in the same processes. Shared pages can count in multiple children. Gameplay requests replay a 16-tick world each while the script VM stays loaded. The default window is five seconds per scenario and worker count.
+- **Heap lifetime.** Replay telemetry and 16-tick gameplay requests in isolated processes. The telemetry fixture retains one quarter of the logical input rows on the host and rotates the other rows. Starlark also runs both fixtures using frozen code with a fresh heap for each guest call and reports heap destruction time. The Lua family, QuickJS, and Starlark additionally run a resident telemetry mode with 16 guest cache slots of 32 rows each. Read-back probes verify that the VM retained the records. Reports include sampled Linux process RSS, growth per request, RSS after unload, and p99 over the final quarter of requests. Resident call latency includes any collection pauses the VM incurs.
+- **Module package.** Load and call a 32-module graph, call it again, start a worker with prepared modules, and edit a shared dependency. Each stage checks the result and the exact set of module initializations. The edit invalidates 16 modules. Lua 5.4 and LuaJIT use an in-memory `require` loader and reuse bytecode in prepared workers. Starlark uses native `load` with frozen modules and fresh evaluation heaps. Other adapters report an unsupported package-loader result.
+- **Entity query.** Compare marshaling a full 10,000-entity snapshot, a prefiltered 121-entity batch, and 121 entity IDs with on-demand host lookups. Every mode emits the same 61 commands in the same order. Candidate selection and fixture construction happen before timing. The boundary timing includes input conversion, lookups, and command emission.
+- **Suspend and resume.** Submit 1, 256, or 4,096 path requests and deliver deterministic mock completions out of order. The host also cancels jobs and delivers a late completion after each cancellation or successful completion. The oracle checks every request and command. All adapters support explicit Rust-owned state. Lua 5.4, LuaJIT, QuickJS, and Wren add native coroutines, generators, or fibers. The report includes completion latency and sampled RSS growth per pending job on the first fill.
 
 ## Dependency footprint
 
@@ -80,6 +114,51 @@ The footprint command uses Python 3 and Linux's `ldd`. It resolves the locked Ca
 Keep the columns separate when comparing integration cost. Archive bytes describe downloads, while executable and runtime files describe deployment. The library totals describe files present on this machine and do not measure memory use.
 
 ## Benchmark results
+
+The December 6–7 UTC application and embedding runs cover all 12 adapters. The latency runs used locked release builds on logical CPU 17 of an AMD Ryzen Threadripper 9970X with Rust 1.100.0. The matched VM pool run used logical CPUs 0–7. The archived settings include the sample counts, engine order, and adapter binary hashes.
+
+### Application workloads
+
+In the three-sample run, Chez had the lowest warm median for the 12-transfer burst ledger (2.05 µs) and the 128-row telemetry transform (19.50 µs). Starlark had the lowest warm median for the release build rule (12.25 µs). In the follow-up tick replay, each adapter processed 3,072 ticks per dispatch mode. Batching cut p99 by 20–76% across the 12 adapters. Chez recorded 1.80 µs p99 with batching. [Run settings](benchmarks/20261206T234640Z/metadata.json), [timing samples](benchmarks/20261206T234640Z/performance.jsonl)
+
+### Lifecycle and embedding results
+
+Starlark's median end-to-end time for 512 rows was 43.39 µs for identity and 78.33 µs for the telemetry transform, with 48 samples each. Bob's Scheme took 1,019.04 µs for identity, with medians of 623.98 µs for input and 396.75 µs for output on separately instrumented calls. Chez's warm median for steering was 39.48 µs. Starlark's median for the first tick after migration was 87 µs over two samples. Ten adapters passed the budget rejection and recovery check. Stak and Wren reported the budget workload as unsupported. [Run settings](benchmarks/20261207T001602Z/metadata.json), [timing samples](benchmarks/20261207T001602Z/performance.jsonl)
+
+The matched pool run offered 4,000 requests per second for two seconds per scenario and worker count. Every adapter completed all 8,000 gameplay requests within the window with one VM. For telemetry, Bob's Scheme completed 5,101 and Stak completed 3,478 within the window. The other ten completed all 8,000. All 12 completed the telemetry load within the window with four VMs. Four-worker telemetry p99 and peak summed child RSS were 0.127 ms and 129.0 MiB for Chez, 0.146 ms and 348.0 MiB for Starlark, and 0.191 ms and 20.8 MiB for LuaJIT. Starlark's one-worker telemetry RSS peaked at 307.7 MiB and fell to 11.7 MiB after VM retirement. [Matched pool settings](benchmarks/20261207T001602Z/matched-soak-metadata.json), [matched pool samples](benchmarks/20261207T001602Z/matched-soak.jsonl), [additional soak runs](benchmarks/20261207T001602Z/soak.jsonl), [additional soak settings](benchmarks/20261207T001602Z/soak-metadata.json)
+
+### Heap lifetime, entity queries, and suspension
+
+Heap columns use resident mode. RSS is sampled at the start and end of 2,048 telemetry requests. Telemetry and gameplay p99 use the final 512 requests of each run. Query columns are medians over 128 calls, and resume p99 pools successful completions from three trials starting with 4,096 pending jobs each. All latency columns are in microseconds. A dash indicates that the adapter has no native suspension mode in the harness. [Run settings](benchmarks/20261207T004155Z/metadata.json), [timing samples](benchmarks/20261207T004155Z/performance.jsonl)
+
+| Adapter | Telemetry RSS (MiB) | Telemetry p99 | Gameplay p99 | Full query p50 | Filtered query p50 | ID lookup p50 | Host resume p99 | Native resume p99 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lua 5.4 | 5.48 → 5.50 | 82.50 | 22.46 | 1,168.81 | 14.47 | 14.38 | 5.378 | 0.892 |
+| LuaJIT | 5.80 → 6.18 | 77.23 | 20.11 | 792.66 | 11.75 | 12.84 | 1.412 | 1.823 |
+| Steel | 38.37 → 38.37 | 216.63 | 56.77 | 3,866.59 | 51.33 | 24.71 | 0.631 | — |
+| Guile | 43.38 → 43.49 | 64.41 | 6.49 | 216.55 | 3.31 | 3.63 | 0.441 | — |
+| Chez | 32.31 → 32.68 | 28.04 | 5.30 | 118.83 | 2.02 | 2.68 | 0.261 | — |
+| Stak | 6.62 → 6.65 | 554.49 | 120.93 | 4,049.04 | 39.31 | 56.93 | 0.611 | — |
+| Bob's Scheme | 13.62 → 13.64 | 640.51 | 28.68 | 1,404.46 | 18.41 | 11.47 | 0.261 | — |
+| Starlark | 12.29 → 88.66 | 73.16 | 5.69 | 496.48 | 9.31 | 10.36 | 0.691 | — |
+| Wren | 5.88 → 18.04 | 230.05 | 16.50 | 1,228.74 | 17.12 | 11.43 | 0.741 | 0.811 |
+| QuickJS | 6.39 → 6.41 | 73.69 | 33.72 | 2,733.41 | 41.59 | 30.67 | 0.470 | 0.711 |
+| Rhai | 8.01 → 8.04 | 163.83 | 78.47 | 5,790.87 | 83.98 | 85.57 | 0.931 | — |
+| Rune | 12.30 → 12.33 | 97.83 | 27.19 | 2,177.51 | 29.02 | 21.81 | 0.331 | — |
+
+Starlark's fresh-evaluation telemetry RSS was 11.77 MiB at the start and 11.83 MiB at the end, with 22.95 µs p99. Fresh-evaluation gameplay had 11.30 µs p99.
+
+### Module package results
+
+All cells are medians in microseconds over 24 trials on the 32-module fixture. The shared edit invalidates 16 modules. Starlark's prepared worker calls into already-frozen modules. The Lua adapters create a fresh VM and initialize the modules from cached bytecode. [Timing samples](benchmarks/20261207T004155Z/performance.jsonl)
+
+| Adapter | Cold load + call | Warm call | Prepared worker + first call | Edit + call |
+| --- | ---: | ---: | ---: | ---: |
+| Lua 5.4 | 137.722 | 0.290 | 66.610 | 9.895 |
+| LuaJIT | 115.023 | 0.300 | 59.234 | 7.761 |
+| Starlark | 251.023 | 0.240 | 0.171 | 135.744 |
+
+### Microbenchmark results
 
 The eleven-engine refresh ran on December 4, 2026. It used Rust 1.100.0 release builds on an AMD Ryzen Threadripper 9970X, pinned to logical CPU 17. Ten engines ran in three rotated rounds with 12 samples per workload and mode and 16 warmup batches. Stak ran on the same CPU with one round, five samples per workload and mode, and 16 warmup batches. Guile and Chez used fresh processes for cold samples. The other adapters used fresh runtime instances after one untimed priming call.
 
@@ -150,6 +229,16 @@ These measurements come from the eleven-engine refresh and the Rune follow-up. T
 In the starter run, reference submissions passed all **930 checks** across the ten original adapters. Each adapter passed 12 public and 81 held-back cases across the three tasks.
 
 Rune's reference scripts passed all **124 checks** across the four tasks, including the callback traces. [Rune reference grades](benchmarks/20261205T024500Z/reference-scores.jsonl)
+
+The newer tasks were validated with reference submissions and deliberate failure controls. Each total includes public and held-back cases across the supported adapters.
+
+| Task | Adapters | Reference | Starter | Inlined consumers |
+| --- | ---: | ---: | ---: | ---: |
+| [Worker departure](benchmarks/20261206T234640Z/reference-scores.jsonl) | 12 | 372/372 | 24/372 | — |
+| [Snapshot migration](benchmarks/20261207T001602Z/snapshot-migration-scores.jsonl) | 12 | 372/372 | 120/372 | — |
+| [Package API migration](benchmarks/20261207T004155Z/package-api-migration-scores.jsonl) | 3 | 93/93 | 0/93 | 0/93 |
+
+The package API inlining control returns the expected prices and fails the check that both consumers exercise the shared dependency.
 
 #### Agent first attempts
 
@@ -292,6 +381,9 @@ When updating results, refresh the tables and link the matching raw records. Kee
 ./script-bench starlark prompt inventory
 ./script-bench lua prompt moving-window
 ./script-bench wren prompt host-filter
+./script-bench lua-engines prompt worker-departure
+./script-bench scheme-engines prompt snapshot-migration
+./script-bench lua-engines prompt package-api-migration
 
 ./script-bench lua score moving-window submission.lua --public
 ./script-bench lua score moving-window submission.lua --json
@@ -301,6 +393,9 @@ When updating results, refresh the tables and link the matching raw records. Kee
 ./script-bench lua-engines prompt host-filter
 ./script-bench lua-engines score host-filter submission.lua --json
 ./script-bench wren score transfer-ledger workloads/wren/transfer-ledger.wren --json
+./script-bench lua-engines score worker-departure workloads/lua/gameplay-tick.lua --json
+./script-bench scheme-engines score snapshot-migration workloads/scheme/snapshot-migration.scm --json
+./script-bench starlark score package-api-migration workloads/starlark/package-api-migration.json --json
 ```
 
 | Task | What is checked |
@@ -309,6 +404,9 @@ When updating results, refresh the tables and link the matching raw records. Kee
 | `moving-window` | Sequence indexing, all-negative input, exact-width and short input |
 | `host-filter` | Result plus exact callback arguments, count, and order, including the zero-based index |
 | `transfer-ledger` | Three-integer event records, per-account state, authorization and audit callbacks, and exact callback order |
+| `worker-departure` | Modify an existing tick handler. The grader checks each tick's ordered commands and final world state across idle ticks, duplicate departures, stale timers, and reassignment. |
+| `snapshot-migration` | Upgrade saved v1 worker records with a priority field and preserve v2 records. The grader checks complete nested text output, order, empty checkpoints, and preservation of existing priorities. |
+| `package-api-migration` | Update a freight pricing package for a new provider signature. On each three-request replay, the grader calls both consumers and the entry module independently and checks their prices and ordered calls. Submissions are JSON objects containing three named source modules. Available for Lua 5.4, LuaJIT, and Starlark. |
 
 Each task has four public examples and 27 held-back cases with a fixed seed. Score reports distinguish script load failures, runtime failures, wrong results, incorrect callback traces, deadlines, and crashes. A run that produces a report exits successfully, and `all_passed` is the grading signal. The deadline defaults to three seconds per case and includes process launch and script load. Stak compiles each submission once in a separate worker with a 15-second deadline, then loads the compiled bytecode in a fresh process for each case. Workers inherit the host user's permissions, so run submissions you trust or use an externally isolated execution environment.
 
@@ -320,7 +418,7 @@ For a comparative run:
 4. To measure repair, freeze the first submission and give every agent the same budget and access to public examples or public diagnostics. Score the revised submission against the same held-back suite. Keep the initial and repaired scores by trial.
 5. Run an optional documentation-assisted condition with the same amount of access to each engine's official docs. Track wall time and tokens if your agent runner exposes them.
 
-The first three tasks use flat integer sequences. Transfer ledger sends a nested sequence of records, maintains state across events, and verifies both callback names and their arguments in order. It treats host denial as a state transition that must leave both accounts unchanged.
+The first three tasks use flat integer sequences. Transfer ledger maintains state across events inside one call. Worker departure runs an entire replay on one loaded script per grading case, with Rust maintaining world state across calls. The prompt supplies the working handler for assignments, deliveries, and timers. It asks the agent to add cancellation when a worker departs.
 
 With the release adapters built in `target/release`, the first-attempt runner uses `codex exec` or `claude --print` and grades scripts with `bwrap` and `prlimit` on Linux. It needs the Chez boot files at the path used to build that adapter. Use a new archive directory for each run.
 
@@ -329,6 +427,9 @@ python3 tools/agent-trials.py benchmarks/luna-run --model gpt-6-luna --jobs 10
 python3 tools/agent-trials.py benchmarks/haiku-run --cli claude --model haiku --jobs 10
 python3 tools/agent-trials.py benchmarks/luna-ledger --task transfer-ledger --model gpt-6-luna --jobs 5
 python3 tools/agent-trials.py benchmarks/terra-scheme-ledger --language scheme-engines --task transfer-ledger --model gpt-6.1-terra --jobs 5
+python3 tools/agent-trials.py benchmarks/worker-departure-run --task worker-departure --model gpt-6-luna --jobs 5
+python3 tools/agent-trials.py benchmarks/snapshot-migration-run --task snapshot-migration --model gpt-6-luna --jobs 5
+python3 tools/agent-trials.py benchmarks/package-migration-run --task package-api-migration --model gpt-6-luna --jobs 5
 ```
 
 ## Embedding notes

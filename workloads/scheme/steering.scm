@@ -1,0 +1,13 @@
+(define (velocity x y tx ty bx by)
+  (let* ((dx (- tx x))
+         (dy (- ty y))
+         (ox (- x bx))
+         (oy (- y by))
+         (attraction (/ 1.0 (+ 1.0 (/ (+ (* dx dx) (* dy dy)) 8.0))))
+         (near (+ (* ox ox) (* oy oy)))
+         (avoidance (if (< near 9.0) (/ (- 9.0 near) (* 4.0 (+ 1.0 near))) 0.0)))
+    (list (+ (* dx attraction) (* ox avoidance))
+          (+ (* dy attraction) (* oy avoidance)))))
+
+(define (run n items)
+  (map (lambda (row) (apply velocity row)) items))

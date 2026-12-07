@@ -1,0 +1,5 @@
+{
+  "01-bulk": "load(\"00-provider\", \"cost\")\ndef run(n):\n    mass = n // 100\n    zone = (n // 10) % 10\n    return cost(zone, mass, 0)\n",
+  "02-express": "load(\"00-provider\", \"cost\")\ndef run(n):\n    mass = n // 100\n    zone = (n // 10) % 10\n    return cost(zone, mass, n % 10)\n",
+  "03-main": "load(\"01-bulk\", bulk = \"run\")\nload(\"02-express\", express = \"run\")\ndef run(n):\n    return bulk(n) * 2 + express(n)\n"
+}

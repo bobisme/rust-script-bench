@@ -1,0 +1,20 @@
+pub fn run(release, items) {
+    let needed = std::collections::HashSet::new();
+    needed.insert(items[items.len() - 1][0]);
+    for offset in 0..items.len() {
+        let row = items[items.len() - offset - 1];
+        if needed.contains(row[0]) {
+            for index in 3..row.len() { needed.insert(row[index]); }
+        }
+    }
+    let actions = [];
+    for row in items {
+        if needed.contains(row[0]) {
+            let tool = if release == 1 && row[2] != "" { row[2] } else { row[1] };
+            let action = [row[0], tool];
+            for index in 3..row.len() { action.push(row[index]); }
+            actions.push(action);
+        }
+    }
+    actions
+}

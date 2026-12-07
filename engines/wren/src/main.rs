@@ -1,6 +1,7 @@
 use anyhow::{Context, Result, bail, ensure};
 use script_bench::{
-    Engine, Items, ScriptCall, host_audit, host_authorize, host_step, integer_result,
+    Engine, HostApi, Items, Output, ScriptCall, host_audit, host_authorize, host_command,
+    host_lookup, host_step, integer_result,
 };
 use std::{
     cell::RefCell,
@@ -86,6 +87,8 @@ unsafe extern "C" fn bind_host_method(
             sig if sig == c"step(_,_)" => Some(step),
             sig if sig == c"authorize(_,_)" => Some(authorize),
             sig if sig == c"audit(_,_)" => Some(audit),
+            sig if sig == c"lookup(_,_)" => Some(lookup),
+            sig if sig == c"command(_,_)" => Some(command),
             _ => None,
         };
     }
@@ -132,6 +135,20 @@ unsafe extern "C" fn audit(vm: *mut wren::WrenVM) {
     unsafe { call_host(vm, host_audit, c"Host.audit expects two 32-bit integers") };
 }
 
+unsafe extern "C" fn lookup(vm: *mut wren::WrenVM) {
+    unsafe { call_host(vm, host_lookup, c"Host.lookup expects two 32-bit integers") };
+}
+
+unsafe extern "C" fn command(vm: *mut wren::WrenVM) {
+    unsafe {
+        call_host(
+            vm,
+            host_command,
+            c"Host.command expects two 32-bit integers",
+        )
+    };
+}
+
 unsafe fn call_host(vm: *mut wren::WrenVM, callback: fn(i32, i32) -> i32, error: &CStr) {
     // Wren allocates slots 0 through 2 for the receiver and two arguments.
     unsafe {
@@ -162,31 +179,29 @@ impl Engine for WrenEngine {
     const NAME: &'static str = "Wren";
     const RUNTIME: &'static str = "Wren 0.4.0 (wrenlet-sys 0.1.0)";
     const ENTRY: &'static str = "Define class Bench with a static run(n, items) method. The host passes items as a 0-based Wren List of integers.";
+    const NATIVE_SUSPEND: Option<&'static str> =
+        Some(include_str!("../../../workloads/wren/suspend-native.wren"));
     const CALLBACK: &'static str = "Host.step(item, index)";
 
-    fn workload(name: &str) -> &'static str {
-        match name {
-            "dispatch" => include_str!("../../../workloads/wren/dispatch.wren"),
-            "arithmetic" => include_str!("../../../workloads/wren/arithmetic.wren"),
-            "histogram" => include_str!("../../../workloads/wren/histogram.wren"),
-            "host-calls" => include_str!("../../../workloads/wren/host-calls.wren"),
-            _ => unreachable!("unknown workload"),
-        }
-    }
+    script_bench::workloads!("wren", "wren");
 
     fn with_script<T>(
         source: &str,
-        events: bool,
+        host: HostApi,
         run: impl FnOnce(&mut ScriptCall<'_>) -> Result<T>,
     ) -> Result<T> {
         let vm = Vm::new()?;
         let raw = vm.raw.as_ptr();
         let module = c"submission".as_ptr();
         let name = c"Bench".as_ptr();
-        let event_methods = if events {
-            "    foreign static authorize(sender, proposed)\n    foreign static audit(index, balance)\n"
-        } else {
-            ""
+        let event_methods = match host {
+            HostApi::Basic => "",
+            HostApi::Ledger | HostApi::MeteredLedger => {
+                "    foreign static authorize(sender, proposed)\n    foreign static audit(index, balance)\n"
+            }
+            HostApi::Gameplay => {
+                "    foreign static lookup(worker, field)\n    foreign static command(worker, command)\n"
+            }
         };
         let source = CString::new(format!(
             "class Host {{\n    foreign static step(value, index)\n{event_methods}}}\n{source}"
@@ -240,13 +255,51 @@ impl Engine for WrenEngine {
                             wren::wrenInsertInList(raw, 2, -1, 3);
                         }
                     }
+                    Items::FloatRows(rows) => {
+                        wren::wrenEnsureSlots(raw, 5);
+                        for row in rows {
+                            wren::wrenSetSlotNewList(raw, 3);
+                            for &field in row {
+                                wren::wrenSetSlotDouble(raw, 4, field);
+                                wren::wrenInsertInList(raw, 3, -1, 4);
+                            }
+                            wren::wrenInsertInList(raw, 2, -1, 3);
+                        }
+                    }
+                    Items::TextRows(rows) => {
+                        wren::wrenEnsureSlots(raw, 5);
+                        for row in rows {
+                            wren::wrenSetSlotNewList(raw, 3);
+                            for field in row {
+                                wren::wrenSetSlotBytes(raw, 4, field.as_ptr().cast(), field.len());
+                                wren::wrenInsertInList(raw, 3, -1, 4);
+                            }
+                            wren::wrenInsertInList(raw, 2, -1, 3);
+                        }
+                    }
+                }
+                if matches!(input.items, Items::TextRows(_)) {
+                    script_bench::input_ready();
                 }
                 vm.check(wren::wrenCall(raw, method.raw.as_ptr()))?;
                 ensure!(
                     wren::wrenGetSlotCount(raw) > 0,
                     "Wren did not return a value"
                 );
-                read_integer(raw, 0)
+                match input.items {
+                    Items::TextRows(_) => {
+                        script_bench::output_ready();
+                        read_rows(raw, |slot| read_text(raw, slot)).map(Output::TextRows)
+                    }
+                    Items::FloatRows(_) => script_bench::vector_output(read_rows(raw, |slot| {
+                        ensure!(
+                            wren::wrenGetSlotType(raw, slot) == wren::WrenType::WREN_TYPE_NUM,
+                            "expected a numeric field"
+                        );
+                        Ok(wren::wrenGetSlotDouble(raw, slot))
+                    })?),
+                    _ => read_integer(raw, 0).map(Output::Integer),
+                }
             }
         })
     }
@@ -254,4 +307,45 @@ impl Engine for WrenEngine {
 
 fn main() -> Result<()> {
     script_bench::run::<WrenEngine>()
+}
+
+// Slot 0 holds the result, and slots 1 and 2 root the current row and field.
+unsafe fn read_rows<T>(
+    raw: *mut wren::WrenVM,
+    read: impl Fn(c_int) -> Result<T>,
+) -> Result<Vec<Vec<T>>> {
+    unsafe {
+        let length = |slot| -> Result<c_int> {
+            ensure!(
+                wren::wrenGetSlotType(raw, slot) == wren::WrenType::WREN_TYPE_LIST,
+                "expected a list"
+            );
+            Ok(wren::wrenGetListCount(raw, slot))
+        };
+        wren::wrenEnsureSlots(raw, 3);
+        (0..length(0)?)
+            .map(|index| {
+                wren::wrenGetListElement(raw, 0, index, 1);
+                (0..length(1)?)
+                    .map(|field| {
+                        wren::wrenGetListElement(raw, 1, field, 2);
+                        read(2)
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+}
+
+unsafe fn read_text(raw: *mut wren::WrenVM, slot: c_int) -> Result<String> {
+    unsafe {
+        ensure!(
+            wren::wrenGetSlotType(raw, slot) == wren::WrenType::WREN_TYPE_STRING,
+            "expected a string field"
+        );
+        let mut size = 0;
+        let address = wren::wrenGetSlotBytes(raw, slot, &mut size);
+        let bytes = std::slice::from_raw_parts(address.cast::<u8>(), size as usize);
+        Ok(std::str::from_utf8(bytes)?.to_owned())
+    }
 }

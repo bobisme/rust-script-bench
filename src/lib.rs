@@ -1,5 +1,14 @@
 mod agent;
+mod budget;
+mod gameplay;
+mod heap;
+mod packages;
 mod perf;
+mod query;
+mod roundtrip;
+mod scenarios;
+mod soak;
+mod suspend;
 
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
@@ -10,6 +19,8 @@ use std::{cell::RefCell, path::PathBuf};
 pub enum Items {
     Integers(Vec<i32>),
     Events(Vec<[i32; 3]>),
+    TextRows(Vec<Vec<String>>),
+    FloatRows(Vec<[f64; 6]>),
 }
 
 pub struct Input {
@@ -17,16 +28,95 @@ pub struct Input {
     pub items: Items,
 }
 
-pub type ScriptCall<'a> = dyn FnMut(&Input) -> Result<i32> + 'a;
+#[derive(Debug, PartialEq)]
+pub enum Output {
+    Integer(i32),
+    TextRows(Vec<Vec<String>>),
+    FloatRows(Vec<[f64; 2]>),
+}
+
+pub fn vector_output(rows: Vec<Vec<f64>>) -> Result<Output> {
+    rows.into_iter()
+        .map(|row| {
+            row.try_into()
+                .map_err(|_| anyhow::anyhow!("expected exactly two vector components"))
+        })
+        .collect::<Result<_>>()
+        .map(Output::FloatRows)
+}
+
+pub type ScriptCall<'a> = dyn FnMut(&Input) -> Result<Output> + 'a;
+
+#[derive(Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+#[repr(i32)]
+pub enum HostApi {
+    Basic = 0,
+    Ledger = 1,
+    Gameplay = 2,
+    MeteredLedger = 3,
+}
+
+impl HostApi {
+    pub fn has_ledger(self) -> bool {
+        matches!(self, Self::Ledger | Self::MeteredLedger)
+    }
+}
+
+pub use gameplay::{host_command, host_lookup};
+pub use heap::record_recycle;
+pub use packages::{LoadedPackage, PackageFiles};
+pub use roundtrip::{input_ready, output_ready};
+
+#[macro_export]
+macro_rules! workloads {
+    ($language:literal, $extension:literal) => {
+        fn workload(name: &str) -> &'static str {
+            macro_rules! source {
+                ($name:literal) => {
+                    include_str!(concat!(
+                        env!("CARGO_MANIFEST_DIR"),
+                        "/../../workloads/",
+                        $language,
+                        "/",
+                        $name,
+                        ".",
+                        $extension
+                    ))
+                };
+            }
+            match name {
+                "dispatch" => source!("dispatch"),
+                "arithmetic" => source!("arithmetic"),
+                "histogram" => source!("histogram"),
+                "host-calls" => source!("host-calls"),
+                "transfer-ledger" => source!("transfer-ledger"),
+                "gameplay-tick" => source!("gameplay-tick"),
+                "telemetry-transform" => source!("telemetry-transform"),
+                "build-rules" => source!("build-rules"),
+                "text-identity" => source!("text-identity"),
+                "snapshot-migration" => source!("snapshot-migration"),
+                "steering" => source!("steering"),
+                "entity-query" => source!("entity-query"),
+                "suspend-host" => source!("suspend-host"),
+                _ => unreachable!("unknown workload"),
+            }
+        }
+    };
+}
 
 pub trait Engine {
     const ID: &'static str;
     const NAME: &'static str;
     const RUNTIME: &'static str;
     const PROCESS_GLOBAL: bool = false;
+    const METER: Option<&'static str> = None;
     const SCORE_COMPILE_TIMEOUT_MS: Option<u64> = None;
     const ENTRY: &'static str;
     const CALLBACK: &'static str;
+    const FRESH_HEAP: bool = false;
+    const HAS_PACKAGES: bool = false;
+    const PREPARED_REINITIALIZES: bool = false;
+    const NATIVE_SUSPEND: Option<&'static str> = None;
 
     fn workload(name: &str) -> &'static str;
 
@@ -34,11 +124,11 @@ pub trait Engine {
     // alive inside this scope so each adapter can use the same warm-call loop.
     fn with_script<T>(
         source: &str,
-        events: bool,
+        host: HostApi,
         run: impl FnOnce(&mut ScriptCall<'_>) -> Result<T>,
     ) -> Result<T>;
 
-    fn compile_script(_source: &str, _events: bool) -> Result<Vec<u8>> {
+    fn compile_script(_source: &str, _host: HostApi) -> Result<Vec<u8>> {
         bail!("this adapter does not support preparing bytecode")
     }
 
@@ -47,6 +137,18 @@ pub trait Engine {
         _run: impl FnOnce(&mut ScriptCall<'_>) -> Result<T>,
     ) -> Result<T> {
         bail!("this adapter does not support prepared bytecode")
+    }
+
+    fn with_fresh_script<T>(
+        _source: &str,
+        _host: HostApi,
+        _run: impl FnOnce(&mut ScriptCall<'_>) -> Result<T>,
+    ) -> Result<T> {
+        bail!("this adapter does not support fresh evaluation heaps")
+    }
+
+    fn load_package(_files: &PackageFiles) -> Result<Box<dyn LoadedPackage>> {
+        bail!("this adapter has no in-memory package loader")
     }
 }
 
@@ -74,6 +176,21 @@ fn record_callback(action: HostAction, left: i32, right: i32) {
             trace.calls.push((action, left, right));
         }
     });
+}
+
+fn trace_calls<T>(limit: usize, run: impl FnOnce() -> T) -> (T, Vec<(HostAction, i32, i32)>) {
+    TRACE.with_borrow_mut(|trace| {
+        *trace = Some(CallbackTrace {
+            limit,
+            calls: Vec::new(),
+        });
+    });
+    let result = run();
+    let calls = TRACE
+        .with_borrow_mut(Option::take)
+        .expect("active trace")
+        .calls;
+    (result, calls)
 }
 
 pub fn host_step(value: i32, index: i32) -> i32 {
@@ -127,6 +244,8 @@ enum Command {
         /// Run just this workload
         #[arg(long, value_enum)]
         workload: Option<perf::Workload>,
+        #[command(flatten)]
+        soak: soak::Options,
         /// Emit the report as one JSON object
         #[arg(long)]
         json: bool,
@@ -135,6 +254,31 @@ enum Command {
     ColdSample {
         #[arg(value_enum)]
         workload: perf::Workload,
+        #[arg(default_value_t = 0)]
+        profile: usize,
+    },
+    #[command(hide = true)]
+    SoakWorker {
+        #[arg(value_enum)]
+        scenario: soak::Scenario,
+    },
+    #[command(hide = true)]
+    BudgetSample { samples: u32, warmup_batches: u32 },
+    #[command(hide = true)]
+    HeapSample {
+        #[arg(value_enum)]
+        scenario: heap::Scenario,
+        #[arg(value_enum)]
+        mode: heap::Mode,
+        samples: u32,
+        warmup_batches: u32,
+    },
+    #[command(hide = true)]
+    SuspendSample {
+        #[arg(value_enum)]
+        mode: suspend::Mode,
+        jobs: usize,
+        samples: u32,
     },
     /// Print the agent-facing task, ABI, and public examples
     Prompt {
@@ -164,8 +308,8 @@ enum Command {
         script: PathBuf,
         bytecode: PathBuf,
         output: PathBuf,
-        #[arg(long)]
-        events: bool,
+        #[arg(long, value_enum)]
+        host: HostApi,
     },
     #[command(hide = true)]
     ScoreCase {
@@ -185,9 +329,28 @@ pub fn run<E: Engine>() -> Result<()> {
             samples,
             warmup_batches,
             workload,
+            soak,
             json,
-        } => perf::bench::<E>(samples, warmup_batches, workload, json),
-        Command::ColdSample { workload } => print_json(&perf::cold_sample::<E>(workload)?),
+        } => perf::bench::<E>(samples, warmup_batches, workload, soak, json),
+        Command::ColdSample { workload, profile } => {
+            print_json(&perf::cold_sample::<E>(workload, profile)?)
+        }
+        Command::SoakWorker { scenario } => soak::worker::<E>(scenario),
+        Command::BudgetSample {
+            samples,
+            warmup_batches,
+        } => print_json(&budget::sample::<E>(samples, warmup_batches)?),
+        Command::HeapSample {
+            scenario,
+            mode,
+            samples,
+            warmup_batches,
+        } => print_json(&heap::sample::<E>(scenario, mode, samples, warmup_batches)?),
+        Command::SuspendSample {
+            mode,
+            jobs,
+            samples,
+        } => print_json(&suspend::sample::<E>(mode, jobs, samples)?),
         Command::Prompt { task, portable } => agent::prompt::<E>(task, portable),
         Command::Score {
             task,
@@ -200,8 +363,8 @@ pub fn run<E: Engine>() -> Result<()> {
             script,
             bytecode,
             output,
-            events,
-        } => agent::score_compile::<E>(&script, &bytecode, &output, events),
+            host,
+        } => agent::score_compile::<E>(&script, &bytecode, &output, host),
         Command::ScoreCase {
             task,
             script,

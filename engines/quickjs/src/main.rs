@@ -1,8 +1,11 @@
 use anyhow::{Context as _, Result, anyhow};
 use rquickjs::{Array, CatchResultExt, Context, Exception, Function, Runtime, Value};
 use script_bench::{
-    Engine, Items, ScriptCall, host_audit, host_authorize, host_step, integer_result,
+    Engine, HostApi, Items, Output, ScriptCall, host_audit, host_authorize, host_command,
+    host_lookup, host_step, integer_result,
 };
+
+use std::{cell::Cell, rc::Rc};
 
 struct QuickJsEngine;
 
@@ -15,25 +18,32 @@ impl Engine for QuickJsEngine {
     const ID: &'static str = "quickjs";
     const NAME: &'static str = "JavaScript";
     const RUNTIME: &'static str = "QuickJS (rquickjs 0.15.0)";
+    const METER: Option<&'static str> = Some("QuickJS interrupt handler (4 runtime checks)");
     const ENTRY: &'static str = "Define a global JavaScript function named run(n, items). The host passes items as a 0-based Array of numbers. Use integer-valued Number values.";
+    const NATIVE_SUSPEND: Option<&'static str> =
+        Some(include_str!("../../../workloads/quickjs/suspend-native.js"));
     const CALLBACK: &'static str = "host_step(item, index)";
 
-    fn workload(name: &str) -> &'static str {
-        match name {
-            "dispatch" => include_str!("../../../workloads/quickjs/dispatch.js"),
-            "arithmetic" => include_str!("../../../workloads/quickjs/arithmetic.js"),
-            "histogram" => include_str!("../../../workloads/quickjs/histogram.js"),
-            "host-calls" => include_str!("../../../workloads/quickjs/host-calls.js"),
-            _ => unreachable!("unknown workload"),
-        }
-    }
+    script_bench::workloads!("quickjs", "js");
 
     fn with_script<T>(
         source: &str,
-        events: bool,
+        host: HostApi,
         run: impl FnOnce(&mut ScriptCall<'_>) -> Result<T>,
     ) -> Result<T> {
         let runtime = Runtime::new()?;
+        let meter = if host == HostApi::MeteredLedger {
+            let remaining = Rc::new(Cell::new(4u32));
+            let counter = remaining.clone();
+            runtime.set_interrupt_handler(Some(Box::new(move || {
+                let next = counter.get().saturating_sub(1);
+                counter.set(next);
+                next == 0
+            })));
+            Some(remaining)
+        } else {
+            None
+        };
         let context = Context::full(&runtime)?;
         context.with(|ctx| {
             let globals = ctx.globals();
@@ -53,9 +63,13 @@ impl Engine for QuickJsEngine {
                     .map_err(|error| anyhow!("{error}"))
             };
             register("host_step", host_step)?;
-            if events {
+            if host.has_ledger() {
                 register("host_authorize", host_authorize)?;
                 register("host_audit", host_audit)?;
+            }
+            if host == HostApi::Gameplay {
+                register("host_lookup", host_lookup)?;
+                register("host_command", host_command)?;
             }
             ctx.eval::<(), _>(source)
                 .catch(&ctx)
@@ -82,11 +96,50 @@ impl Engine for QuickJsEngine {
                                 items.set(index, record)?;
                             }
                         }
+                        Items::FloatRows(rows) => {
+                            for (index, row) in rows.iter().enumerate() {
+                                let record = Array::new(ctx.clone())?;
+                                for (field, &value) in row.iter().enumerate() {
+                                    record.set(field, value)?;
+                                }
+                                items.set(index, record)?;
+                            }
+                        }
+                        Items::TextRows(rows) => {
+                            for (index, row) in rows.iter().enumerate() {
+                                let record = Array::new(ctx.clone())?;
+                                for (field, value) in row.iter().enumerate() {
+                                    record.set(field, value.as_str())?;
+                                }
+                                items.set(index, record)?;
+                            }
+                        }
+                    }
+                    if let Some(meter) = &meter {
+                        meter.set(4);
+                    }
+                    if matches!(input.items, Items::TextRows(_)) {
+                        script_bench::input_ready();
                     }
                     entry.call::<_, Value>((input.n, items))
                 })();
                 let value = result.catch(&ctx).map_err(|error| anyhow!("{error}"))?;
-                read_integer(&value)
+                match input.items {
+                    Items::TextRows(_) => {
+                        script_bench::output_ready();
+                        read_rows(value).map(Output::TextRows)
+                    }
+                    Items::FloatRows(_) => {
+                        let rows = value
+                            .into_array()
+                            .context("expected vector array")?
+                            .iter::<Array>()
+                            .map(|row| row?.iter::<f64>().collect())
+                            .collect::<rquickjs::Result<_>>()?;
+                        script_bench::vector_output(rows)
+                    }
+                    _ => read_integer(&value).map(Output::Integer),
+                }
             })
         })
     }
@@ -94,4 +147,17 @@ impl Engine for QuickJsEngine {
 
 fn main() -> Result<()> {
     script_bench::run::<QuickJsEngine>()
+}
+
+fn read_rows(value: Value<'_>) -> Result<Vec<Vec<String>>> {
+    value
+        .into_array()
+        .context("expected an array of text rows")?
+        .iter::<Array>()
+        .map(|row| {
+            row?.iter::<rquickjs::String>()
+                .map(|field| Ok(field?.to_string()?))
+                .collect()
+        })
+        .collect()
 }

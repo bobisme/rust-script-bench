@@ -1,0 +1,5 @@
+{
+  "01-bulk": "local cost = require(\"00-provider\").cost\nlocal function run(n)\n    local mass = math.floor(n / 100)\n    local zone = math.floor(n / 10) % 10\n    return cost(zone, mass, 0)\nend\nreturn {run = run}\n",
+  "02-express": "local cost = require(\"00-provider\").cost\nlocal function run(n)\n    local mass = math.floor(n / 100)\n    local zone = math.floor(n / 10) % 10\n    return cost(zone, mass, n % 10)\nend\nreturn {run = run}\n",
+  "03-main": "local bulk = require(\"01-bulk\").run\nlocal express = require(\"02-express\").run\nreturn {run = function(n) return bulk(n) * 2 + express(n) end}\n"
+}

@@ -1,0 +1,8 @@
+(define (run goal events)
+  (let* ((event (car events))
+         (kind (car event))
+         (id (car (cdr event)))
+         (value (car (cdr (cdr event)))))
+    (cond ((= kind 0) (- (+ value 1)))
+          ((and (= kind 1) (>= goal 0)) (+ (* goal 17) (* value 3) id 1))
+          (else 0))))

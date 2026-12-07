@@ -1,8 +1,8 @@
 use crate::{
-    CallbackTrace, Engine, HostAction, Input, Items, ScriptCall, TRACE, authorize_value,
-    host_value, print_json,
+    Engine, HostAction, HostApi, Input, Items, Output, ScriptCall, authorize_value, gameplay,
+    host_value, packages, print_json, trace_calls,
 };
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, ensure};
 use clap::ValueEnum;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -19,15 +19,23 @@ pub(crate) enum Task {
     MovingWindow,
     HostFilter,
     TransferLedger,
+    WorkerDeparture,
+    SnapshotMigration,
+    PackageApiMigration,
 }
 
 impl Task {
-    fn uses_events(self) -> bool {
-        matches!(self, Self::TransferLedger)
+    fn host(self) -> HostApi {
+        match self {
+            Self::TransferLedger => HostApi::Ledger,
+            Self::WorkerDeparture => HostApi::Gameplay,
+            _ => HostApi::Basic,
+        }
     }
 
     fn description(self) -> &'static str {
         match self {
+            Self::WorkerDeparture | Self::SnapshotMigration | Self::PackageApiMigration => unreachable!("maintenance has its own prompt"),
             Self::Inventory => "n is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.
 Skip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].
 Rejected adjustments leave the stock alone. Return 101 * final stock + number accepted.
@@ -54,7 +62,7 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
     }
 
     fn cases(self, public: bool) -> Vec<Input> {
-        if self.uses_events() {
+        if matches!(self, Self::TransferLedger) {
             return transfer_cases(public);
         }
         let fixtures: &[(i32, &[i32])] = match (self, public) {
@@ -81,7 +89,15 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
             (Self::HostFilter, false) => {
                 &[(65, &[1, 0, 2]), (56, &[0, 0, -5, 1]), (20, &[0, -3, -1])]
             }
-            (Self::TransferLedger, _) => unreachable!(),
+            (
+                Self::TransferLedger
+                | Self::WorkerDeparture
+                | Self::SnapshotMigration
+                | Self::PackageApiMigration,
+                _,
+            ) => {
+                unreachable!()
+            }
         };
         let mut cases: Vec<_> = fixtures
             .iter()
@@ -111,7 +127,12 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
                 Self::Inventory => (pick(41), -20, 41),
                 Self::MovingWindow => (1 + pick(len as u32 + 4), -100, 201),
                 Self::HostFilter => (pick(102), -10, 31),
-                Self::TransferLedger => unreachable!(),
+                Self::TransferLedger
+                | Self::WorkerDeparture
+                | Self::SnapshotMigration
+                | Self::PackageApiMigration => {
+                    unreachable!()
+                }
             };
             let items = Items::Integers((0..len).map(|_| min + pick(spread)).collect());
             cases.push(Input { n, items });
@@ -162,7 +183,12 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
                     .sum();
                 (sum, calls)
             }
-            Self::TransferLedger => unreachable!(),
+            Self::TransferLedger
+            | Self::WorkerDeparture
+            | Self::SnapshotMigration
+            | Self::PackageApiMigration => {
+                unreachable!()
+            }
         }
     }
 }
@@ -222,7 +248,7 @@ fn transfer_cases(public: bool) -> Vec<Input> {
     cases
 }
 
-fn transfer_expected(n: i32, events: &[[i32; 3]]) -> (i32, Vec<(HostAction, i32, i32)>) {
+pub(crate) fn transfer_expected(n: i32, events: &[[i32; 3]]) -> (i32, Vec<(HostAction, i32, i32)>) {
     let mut balances = vec![10; n as usize];
     let mut calls = Vec::new();
     let mut receipts = 0;
@@ -251,6 +277,10 @@ fn transfer_expected(n: i32, events: &[[i32; 3]]) -> (i32, Vec<(HostAction, i32,
 }
 
 pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
+    if matches!(task, Task::PackageApiMigration) {
+        ensure!(E::HAS_PACKAGES, "{} has no in-memory package loader", E::ID);
+        return packages::migration_prompt::<E>();
+    }
     let (target, entry) = if portable {
         match E::NAME {
             "Scheme" => (
@@ -266,8 +296,15 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
     } else {
         (format!("{} script for {}", E::NAME, E::RUNTIME), E::ENTRY)
     };
+    if matches!(task, Task::WorkerDeparture) {
+        return maintenance_prompt::<E>(&target, entry);
+    }
+    if matches!(task, Task::SnapshotMigration) {
+        migration_prompt::<E>(&target, entry);
+        return Ok(());
+    }
     let mut description = task.description().replace("HOST(item, index)", E::CALLBACK);
-    let entry = if task.uses_events() {
+    let entry = if matches!(task, Task::TransferLedger) {
         let (authorize, audit) = match E::NAME {
             "Scheme" => (
                 "(host-authorize sender proposed)",
@@ -285,17 +322,7 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
         description = description
             .replace("AUTHORIZE(sender, proposed)", authorize)
             .replace("AUDIT(index, balance)", audit);
-        entry
-            .replace("list of exact integers", "list of three-integer lists")
-            .replace("list of integers", "list of three-integer lists")
-            .replace("List of integers", "List of three-integer Lists")
-            .replace("Array of numbers", "Array of three-number Arrays")
-            .replace("array of integers", "array of three-integer arrays")
-            .replace("vector of integers", "vector of three-integer vectors")
-            .replace(
-                "table of integers",
-                "table of dense 1-based three-integer tables",
-            )
+        event_entry(entry)
     } else {
         entry.to_owned()
     };
@@ -314,9 +341,100 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
         match input.items {
             Items::Integers(items) => println!("n = {}, items = {items:?} -> {expected}", input.n),
             Items::Events(events) => println!("n = {}, items = {events:?} -> {expected}", input.n),
+            Items::TextRows(_) | Items::FloatRows(_) => unreachable!(),
         }
     }
     Ok(())
+}
+
+fn event_entry(entry: &str) -> String {
+    entry
+        .replace("list of exact integers", "list of three-integer lists")
+        .replace("list of integers", "list of three-integer lists")
+        .replace("List of integers", "List of three-integer Lists")
+        .replace("Array of numbers", "Array of three-number Arrays")
+        .replace("array of integers", "array of three-integer arrays")
+        .replace("vector of integers", "vector of three-integer vectors")
+        .replace(
+            "table of integers",
+            "table of dense 1-based three-integer tables",
+        )
+}
+
+fn maintenance_prompt<E: Engine>(target: &str, entry: &str) -> Result<()> {
+    let entry = event_entry(entry);
+    let (lookup, command) = match E::NAME {
+        "Scheme" => (
+            "(host-lookup worker field)",
+            "(host-command worker command)",
+        ),
+        "Wren" => (
+            "Host.lookup(worker, field)",
+            "Host.command(worker, command)",
+        ),
+        _ => (
+            "host_lookup(worker, field)",
+            "host_command(worker, command)",
+        ),
+    };
+    let starter = gameplay::departure_starter::<E>()?;
+    println!("Update the following {target}. Return the complete revised source code only.
+
+{entry}
+The host calls run once per tick with n equal to the zero-based tick number and items in arrival order.
+Each event is [kind, worker, value]. Workers are numbered from zero. Job IDs and delivery amounts are in [1, 99].
+The supplied callback {lookup} reads the current pending job when field is 0 (0 means none).
+The supplied callback {command} applies a command immediately and returns 0. A later event in the same tick sees the updated state.
+
+Existing events
+- Kind 1 requests scheduling job value. Emit value if the worker has no pending job.
+- Kind 2 delivers value units. Emit 1000 + value if the worker has a pending job.
+- Kind 3 is a timer for job value. Emit 2000 + value only if that job is still pending. This clears the pending job.
+
+Add kind 4, worker departure. Its value is 0. When the worker has a pending job, emit one command equal to the negated pending job ID.
+This clears only that worker's pending job. A departure with no pending job emits nothing, including repeated departures.
+A later assignment can reuse the worker ID. Preserve other behavior, process events in order, and return 0 on each tick.
+Use no I/O or external dependencies.
+
+Starter source
+
+{starter}
+
+Examples. The right-hand lists contain the ordered (worker, command) pairs.");
+    for replay in gameplay::agent_cases(true) {
+        print!("{}", replay.examples());
+    }
+    Ok(())
+}
+
+fn migration_prompt<E: Engine>(target: &str, entry: &str) {
+    let entry = entry
+        .replace("list of exact integers", "list of string lists")
+        .replace("list of integers", "list of string lists")
+        .replace("List of integers", "List of string Lists")
+        .replace("Array of numbers", "Array of string Arrays")
+        .replace("array of integers", "array of string arrays")
+        .replace("vector of integers", "vector of string vectors")
+        .replace("table of integers", "table of dense 1-based string tables");
+    let starter = E::workload("text-identity");
+    println!("Update the following {target}. Return the complete revised source code only.
+
+{entry}
+The first argument is the checkpoint version, as an integer, and the second is the ordered collection of worker records.
+For version 2, each record has [worker_id, pending_job, stock, priority]. Return those records unchanged.
+For version 1, each record has [worker_id, pending_job, stock]. Add a fourth string field, \"none\" if pending_job is the string \"0\", otherwise \"normal\".
+Preserve all existing fields, record order, and the exact strings. Return a native nested sequence of strings for both versions.
+An empty checkpoint returns an empty sequence. Versions are 1 or 2. Use no I/O or external dependencies.
+
+Starter source
+
+{starter}Examples");
+    for (input, expected) in crate::scenarios::migration_cases(true) {
+        let (Items::TextRows(rows), Output::TextRows(result)) = (&input.items, expected) else {
+            unreachable!()
+        };
+        println!("version = {}, rows = {rows:?} -> {result:?}", input.n);
+    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -361,6 +479,9 @@ pub(crate) fn score<E: Engine>(
     timeout_ms: u64,
     json: bool,
 ) -> Result<()> {
+    if matches!(task, Task::PackageApiMigration) {
+        ensure!(E::HAS_PACKAGES, "{} has no in-memory package loader", E::ID);
+    }
     let source =
         fs::read_to_string(script).with_context(|| format!("read {}", script.display()))?;
     // Every worker grades the same snapshot even if the original is edited.
@@ -376,10 +497,14 @@ pub(crate) fn score<E: Engine>(
             .arg("score-compile")
             .arg(&snapshot)
             .arg(&bytecode)
-            .arg(&output);
-        if task.uses_events() {
-            command.arg("--events");
-        }
+            .arg(&output)
+            .arg("--host")
+            .arg(match task.host() {
+                HostApi::Basic => "basic",
+                HostApi::Ledger => "ledger",
+                HostApi::MeteredLedger => unreachable!("grading uses no meter"),
+                HostApi::Gameplay => "gameplay",
+            });
         let outcome = run_worker(command, &output, timeout)?;
         (
             bytecode,
@@ -393,7 +518,12 @@ pub(crate) fn score<E: Engine>(
         .expect("visible task")
         .get_name()
         .to_owned();
-    let total = task.cases(public).len();
+    let total = match task {
+        Task::WorkerDeparture => gameplay::agent_cases(public).len(),
+        Task::SnapshotMigration => crate::scenarios::migration_cases(public).len(),
+        Task::PackageApiMigration => packages::migration_cases(public).len(),
+        _ => task.cases(public).len(),
+    };
     let mut results = Vec::with_capacity(total);
 
     for case in 0..total {
@@ -489,10 +619,10 @@ pub(crate) fn score_compile<E: Engine>(
     script: &Path,
     bytecode: &Path,
     output: &Path,
-    events: bool,
+    host: HostApi,
 ) -> Result<()> {
     let source = fs::read_to_string(script)?;
-    let verdict = match E::compile_script(&source, events) {
+    let verdict = match E::compile_script(&source, host) {
         Ok(bytes) => {
             fs::write(bytecode, bytes)?;
             Outcome::Pass
@@ -510,43 +640,87 @@ pub(crate) fn score_case<E: Engine>(
     case: usize,
     public: bool,
 ) -> Result<()> {
+    if matches!(task, Task::PackageApiMigration) {
+        let cases = packages::migration_cases(public);
+        let input = *cases.get(case).context("unknown package case")?;
+        let submission = fs::read_to_string(script)?;
+        let verdict = match packages::grade_migration::<E>(&submission, input) {
+            Ok(()) => Outcome::Pass,
+            Err(error) => Outcome::WrongAnswer(if public {
+                format!("{error:#}")
+            } else {
+                "package output or provider calls differ from oracle".into()
+            }),
+        };
+        fs::write(output, serde_json::to_vec(&verdict)?)?;
+        return Ok(());
+    }
+    if matches!(task, Task::WorkerDeparture) {
+        let cases = gameplay::agent_cases(public);
+        let replay = cases.get(case).context("unknown case")?;
+        replay.reset();
+        let verdict = evaluate::<E>(script, task.host(), |call| {
+            Ok(
+                match replay.verify_loaded().and_then(|_| replay.grade(call)) {
+                    Ok(()) => Outcome::Pass,
+                    Err(error) => Outcome::WrongAnswer(if public {
+                        format!("{error:#}")
+                    } else {
+                        "tick output, commands, or world state differ from oracle".into()
+                    }),
+                },
+            )
+        })?;
+        fs::write(output, serde_json::to_vec(&verdict)?)?;
+        return Ok(());
+    }
+    if matches!(task, Task::SnapshotMigration) {
+        let cases = crate::scenarios::migration_cases(public);
+        let (input, expected) = cases.get(case).context("unknown case")?;
+        let (verdict, callbacks) = trace_calls(1, || {
+            evaluate::<E>(script, task.host(), |call| {
+                Ok(match call(input) {
+                    Err(error) => Outcome::RuntimeError(error.to_string()),
+                    Ok(actual) if actual == *expected => Outcome::Pass,
+                    Ok(actual) => Outcome::WrongAnswer(if public {
+                        format!("expected {expected:?}, got {actual:?}")
+                    } else {
+                        "migrated snapshot differs from oracle".into()
+                    }),
+                })
+            })
+        });
+        let mut verdict = verdict?;
+        if matches!(verdict, Outcome::Pass) && !callbacks.is_empty() {
+            verdict = Outcome::CallbackMismatch("migration unexpectedly called the host".into());
+        }
+        fs::write(output, serde_json::to_vec(&verdict)?)?;
+        return Ok(());
+    }
     let cases = task.cases(public);
     let input = cases.get(case).context("unknown case")?;
     let (expected, expected_calls) = task.expected(input);
     // Record calls during script loading as well as inside the entry point.
-    TRACE.with_borrow_mut(|trace| {
-        *trace = Some(CallbackTrace {
-            limit: expected_calls.len() + 1,
-            calls: Vec::new(),
-        });
-    });
-    let evaluate = |call: &mut ScriptCall<'_>| {
-        Ok(match call(input) {
-            Err(error) => Outcome::RuntimeError(error.to_string()),
-            Ok(actual) if actual != expected => {
-                let detail = if public {
-                    format!("expected {expected}, got {actual}")
-                } else {
-                    "result differs from oracle".into()
-                };
-                Outcome::WrongAnswer(detail)
-            }
-            Ok(_) => Outcome::Pass,
+    let (verdict, actual_calls) = trace_calls(expected_calls.len() + 1, || {
+        evaluate::<E>(script, task.host(), |call| {
+            Ok(match call(input) {
+                Err(error) => Outcome::RuntimeError(error.to_string()),
+                Ok(actual) if actual != Output::Integer(expected) => {
+                    let detail = if public {
+                        format!("expected {expected}, got {actual:?}")
+                    } else {
+                        "result differs from oracle".into()
+                    };
+                    Outcome::WrongAnswer(detail)
+                }
+                Ok(_) => Outcome::Pass,
+            })
         })
-    };
-    let verdict = if E::SCORE_COMPILE_TIMEOUT_MS.is_some() {
-        E::with_bytecode(&fs::read(script)?, evaluate)
-    } else {
-        E::with_script(&fs::read_to_string(script)?, task.uses_events(), evaluate)
-    }
-    .unwrap_or_else(|error| Outcome::LoadError(error.to_string()));
-    let actual_calls = TRACE
-        .with_borrow_mut(Option::take)
-        .expect("active trace")
-        .calls;
+    });
+    let verdict = verdict?;
     let verdict = if matches!(verdict, Outcome::Pass) && actual_calls != expected_calls {
         let detail = if public {
-            if task.uses_events() {
+            if matches!(task, Task::TransferLedger) {
                 format!("expected calls {expected_calls:?}, recorded {actual_calls:?}")
             } else {
                 let pairs = |calls: &[(HostAction, i32, i32)]| {
@@ -567,4 +741,17 @@ pub(crate) fn score_case<E: Engine>(
     };
     fs::write(output, serde_json::to_vec(&verdict)?)?;
     Ok(())
+}
+
+fn evaluate<E: Engine>(
+    script: &Path,
+    host: HostApi,
+    run: impl FnOnce(&mut ScriptCall<'_>) -> Result<Outcome>,
+) -> Result<Outcome> {
+    let verdict = if E::SCORE_COMPILE_TIMEOUT_MS.is_some() {
+        E::with_bytecode(&fs::read(script)?, run)
+    } else {
+        E::with_script(&fs::read_to_string(script)?, host, run)
+    };
+    Ok(verdict.unwrap_or_else(|error| Outcome::LoadError(error.to_string())))
 }

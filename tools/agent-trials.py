@@ -18,7 +18,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = ("inventory", "moving-window", "host-filter")
-AVAILABLE_TASKS = (*TASKS, "transfer-ledger")
+AVAILABLE_TASKS = (*TASKS, "transfer-ledger", "worker-departure", "snapshot-migration", "package-api-migration")
+PACKAGE_LANGUAGES = ("lua-engines", "starlark")
 ENGINES = {
     "scheme-engines": ("steel", "guile", "chez", "stak", "bobs-scheme"),
     "lua-engines": ("lua", "luajit"),
@@ -320,6 +321,13 @@ def main():
         parser.error("repeats and jobs must be positive")
     if (args.archive / "scores.jsonl").exists():
         parser.error("scores.jsonl already exists")
+    pairs = [
+        (language, task)
+        for language, task in product(args.language or ENGINES, args.task or TASKS)
+        if task != "package-api-migration" or language in PACKAGE_LANGUAGES
+    ]
+    if args.model and not pairs:
+        parser.error("package-api-migration supports lua-engines and starlark")
     parents = args.repair_from or ([args.archive] if args.score_only else [])
     if parents:
         engines = dict.fromkeys(
@@ -328,7 +336,7 @@ def main():
             for engine in json.loads((parent / "metadata.json").read_text())["grader_sha256"]
         )
     else:
-        engines = sum(ENGINES.values(), ())
+        engines = dict.fromkeys(engine for language, _ in pairs for engine in ENGINES[language])
     hashes = {}
     commands = {}
     for engine in engines:
@@ -373,7 +381,7 @@ def main():
         (language, task): subprocess.check_output(
             [ROOT / "script-bench", language, "prompt", task], cwd=ROOT, text=True,
         )
-        for language, task in product(args.language or ENGINES, args.task or TASKS)
+        for language, task in pairs
     }
     seed = 20261202
     rng = random.Random(seed)
