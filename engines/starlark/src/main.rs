@@ -129,6 +129,7 @@ fn invoke<'v>(
 ) -> Result<Output> {
     let heap = module.heap();
     let items = match &input.items {
+        Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
         Items::Integers(items) => heap.alloc(AllocList(items.iter().copied())),
         Items::Events(events) => heap.alloc(AllocList(
             events

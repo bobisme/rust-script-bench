@@ -1,4 +1,5 @@
 mod agent;
+mod application;
 mod budget;
 mod gameplay;
 mod heap;
@@ -8,12 +9,13 @@ mod query;
 mod roundtrip;
 mod scenarios;
 mod soak;
+mod stream;
 mod suspend;
 
 use anyhow::{Result, bail};
 use clap::{Parser, Subcommand};
 use serde::Serialize;
-use std::{cell::RefCell, path::PathBuf};
+use std::{cell::RefCell, path::PathBuf, sync::Arc};
 
 #[derive(Clone)]
 pub enum Items {
@@ -21,6 +23,7 @@ pub enum Items {
     Events(Vec<[i32; 3]>),
     TextRows(Vec<Vec<String>>),
     FloatRows(Vec<[f64; 6]>),
+    Bytes { data: Arc<[u8]>, borrowed: bool },
 }
 
 pub struct Input {
@@ -54,14 +57,21 @@ pub enum HostApi {
     Ledger = 1,
     Gameplay = 2,
     MeteredLedger = 3,
+    Reentrant = 4,
+    NativeHandles = 5,
 }
 
 impl HostApi {
     pub fn has_ledger(self) -> bool {
         matches!(self, Self::Ledger | Self::MeteredLedger)
     }
+
+    pub fn has_gameplay(self) -> bool {
+        matches!(self, Self::Gameplay | Self::Reentrant | Self::NativeHandles)
+    }
 }
 
+pub use application::NativeEntityHandle;
 pub use gameplay::{host_command, host_lookup};
 pub use heap::record_recycle;
 pub use packages::{LoadedPackage, PackageFiles};
@@ -98,6 +108,15 @@ macro_rules! workloads {
                 "steering" => source!("steering"),
                 "entity-query" => source!("entity-query"),
                 "suspend-host" => source!("suspend-host"),
+                "mod-dispatch" => source!("mod-dispatch"),
+                "stream-alerts" => source!("stream-alerts"),
+                "packed-chunk" => source!("packed-chunk"),
+                "handle-lifetime" => source!("handle-lifetime"),
+                "tenant-cache" => source!("tenant-cache"),
+                "policy-eval" => source!("policy-eval"),
+                "nested-callbacks" => source!("nested-callbacks"),
+                "text-diagnostics" => source!("text-diagnostics"),
+                "job-selection" => source!("job-selection"),
                 _ => unreachable!("unknown workload"),
             }
         }
@@ -117,6 +136,11 @@ pub trait Engine {
     const HAS_PACKAGES: bool = false;
     const PREPARED_REINITIALIZES: bool = false;
     const NATIVE_SUSPEND: Option<&'static str> = None;
+    const NATIVE_PACKED_SOURCE: Option<&'static str> = None;
+    const NATIVE_STREAM: Option<&'static str> = None;
+    const NATIVE_HANDLES: Option<&'static str> = None;
+    const NATIVE_NESTED: Option<&'static str> = None;
+    const PREPARED_TENANT_SOURCE: Option<&'static str> = None;
 
     fn workload(name: &str) -> &'static str;
 
@@ -263,6 +287,19 @@ enum Command {
         scenario: soak::Scenario,
     },
     #[command(hide = true)]
+    ThreadPoolSample {
+        #[arg(value_enum)]
+        scenario: soak::Scenario,
+        count: usize,
+        seconds: u64,
+        rate: usize,
+    },
+    #[command(hide = true)]
+    TenantSlot {
+        #[arg(long)]
+        bytecode: Option<PathBuf>,
+    },
+    #[command(hide = true)]
     BudgetSample { samples: u32, warmup_batches: u32 },
     #[command(hide = true)]
     HeapSample {
@@ -336,6 +373,13 @@ pub fn run<E: Engine>() -> Result<()> {
             print_json(&perf::cold_sample::<E>(workload, profile)?)
         }
         Command::SoakWorker { scenario } => soak::worker::<E>(scenario),
+        Command::ThreadPoolSample {
+            scenario,
+            count,
+            seconds,
+            rate,
+        } => print_json(&soak::thread_sample::<E>(scenario, count, seconds, rate)?),
+        Command::TenantSlot { bytecode } => application::tenant_worker::<E>(bytecode.as_deref()),
         Command::BudgetSample {
             samples,
             warmup_batches,

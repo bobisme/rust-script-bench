@@ -111,6 +111,7 @@ fn push_input(memory: &mut Memory<Vec<Value>>, n: i32, items: &Items) -> Result<
     let integer = |value| Number::from_i64(i64::from(value)).into();
     let mut list = memory.null()?;
     match items {
+        Items::Bytes { .. } => return Err(Error::ConsExpected),
         Items::Integers(items) => {
             for &item in items.iter().rev() {
                 list = memory.cons(integer(item), list)?;
@@ -167,6 +168,9 @@ impl Engine for StakEngine {
     const NAME: &'static str = "Scheme";
     const RUNTIME: &'static str = "Stak Scheme 0.12.35 (R7RS-small)";
     const SCORE_COMPILE_TIMEOUT_MS: Option<u64> = Some(15_000);
+    const PREPARED_TENANT_SOURCE: Option<&'static str> = Some(include_str!(
+        "../../../workloads/scheme/tenant-cache-prepared.scm"
+    ));
     const ENTRY: &'static str = "Define a top-level procedure (define (run n items) ...). The host supplies the R7RS base library and items as a Scheme list of integers.";
     const CALLBACK: &'static str = "(host-step item index)";
 
@@ -186,7 +190,7 @@ impl Engine for StakEngine {
             HostApi::Ledger | HostApi::MeteredLedger => format!("(import (scheme cxr))
                 (define (host-authorize sender proposed) ((primitive {HOST_AUTHORIZE}) sender proposed))
                 (define (host-audit index balance) ((primitive {HOST_AUDIT}) index balance))"),
-            HostApi::Gameplay => format!("
+            HostApi::Gameplay | HostApi::NativeHandles | HostApi::Reentrant => format!("
                 (define (host-lookup worker field) ((primitive {HOST_LOOKUP}) worker field))
                 (define (host-command worker command) ((primitive {HOST_COMMAND}) worker command))"),
         };
@@ -239,6 +243,9 @@ impl Engine for StakEngine {
         resume().context("initialize Scheme program")?;
 
         run(&mut |input| {
+            if matches!(input.items, Items::Bytes { .. }) {
+                bail!("no byte-buffer binding");
+            }
             {
                 let mut exchange = exchange.borrow_mut();
                 exchange.n = Some(input.n);

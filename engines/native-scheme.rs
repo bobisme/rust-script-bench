@@ -209,6 +209,7 @@ impl Engine for NativeScheme {
         run(&mut |input| {
             let mut result = 0;
             let (items, count, events) = match &input.items {
+                Items::Bytes { .. } => bail!("no byte-buffer binding"),
                 Items::Integers(items) => (items.as_ptr(), items.len(), 0),
                 Items::Events(items) => (items.as_ptr().cast(), items.len(), 1),
                 Items::TextRows(rows) => return call_rows(&entry, input.n, rows, &mut error),

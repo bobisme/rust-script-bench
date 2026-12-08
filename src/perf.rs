@@ -1,6 +1,6 @@
 use crate::{
-    Engine, HostApi, Input, Items, Output, ScriptCall, budget, gameplay, heap, host_value,
-    packages, print_json, query, roundtrip,
+    Engine, HostApi, Input, Items, Output, ScriptCall, application, budget, gameplay, heap,
+    host_value, packages, print_json, query, roundtrip,
     scenarios::{self, Case},
     soak, suspend,
 };
@@ -29,6 +29,16 @@ pub(crate) enum Workload {
     ModulePackage,
     EntityQuery,
     SuspendResume,
+    ModDispatch,
+    StreamAlerts,
+    PackedChunk,
+    WorkerPool,
+    HandleLifetime,
+    TenantCache,
+    PolicyEval,
+    NestedCallbacks,
+    TextDiagnostics,
+    JobSelection,
 }
 
 impl Workload {
@@ -51,6 +61,16 @@ impl Workload {
             Self::ModulePackage => "module-package",
             Self::EntityQuery => "entity-query",
             Self::SuspendResume => "suspend-resume",
+            Self::ModDispatch => "mod-dispatch",
+            Self::StreamAlerts => "stream-alerts",
+            Self::PackedChunk => "packed-chunk",
+            Self::WorkerPool => "worker-pool",
+            Self::HandleLifetime => "handle-lifetime",
+            Self::TenantCache => "tenant-cache",
+            Self::PolicyEval => "policy-eval",
+            Self::NestedCallbacks => "nested-callbacks",
+            Self::TextDiagnostics => "text-diagnostics",
+            Self::JobSelection => "job-selection",
         }
     }
 
@@ -68,7 +88,17 @@ impl Workload {
             | Self::HeapLifetime
             | Self::ModulePackage
             | Self::EntityQuery
-            | Self::SuspendResume => unreachable!("workload has its own driver"),
+            | Self::SuspendResume
+            | Self::ModDispatch
+            | Self::StreamAlerts
+            | Self::PackedChunk
+            | Self::WorkerPool
+            | Self::HandleLifetime
+            | Self::TenantCache
+            | Self::PolicyEval
+            | Self::NestedCallbacks
+            | Self::TextDiagnostics
+            | Self::JobSelection => unreachable!("workload has its own driver"),
             Self::Dispatch => (37, vec![], 38, 2000, 1),
             Self::Arithmetic => {
                 let n = 20_000;
@@ -108,16 +138,33 @@ impl Workload {
     }
 
     fn explicit_only(self) -> bool {
+        self.application()
+            || self == Self::WorkerPool
+            || matches!(
+                self,
+                Self::StructuredRoundTrip
+                    | Self::VmSoak
+                    | Self::HotReload
+                    | Self::ExecutionBudget
+                    | Self::HeapLifetime
+                    | Self::ModulePackage
+                    | Self::EntityQuery
+                    | Self::SuspendResume
+            )
+    }
+
+    fn application(self) -> bool {
         matches!(
             self,
-            Self::StructuredRoundTrip
-                | Self::VmSoak
-                | Self::HotReload
-                | Self::ExecutionBudget
-                | Self::HeapLifetime
-                | Self::ModulePackage
-                | Self::EntityQuery
-                | Self::SuspendResume
+            Self::ModDispatch
+                | Self::StreamAlerts
+                | Self::PackedChunk
+                | Self::HandleLifetime
+                | Self::TenantCache
+                | Self::PolicyEval
+                | Self::NestedCallbacks
+                | Self::TextDiagnostics
+                | Self::JobSelection
         )
     }
 }
@@ -205,6 +252,10 @@ struct Report {
     entity_query: Option<Vec<query::Profile>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     suspend_resume: Option<Vec<suspend::Profile>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    application: Option<application::Report>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    worker_pool: Option<soak::PoolReport>,
 }
 
 pub(crate) fn bench<E: Engine>(
@@ -271,6 +322,13 @@ pub(crate) fn bench<E: Engine>(
             .transpose()?,
         suspend_resume: (only == Some(Workload::SuspendResume))
             .then(|| suspend::measure::<E>(samples))
+            .transpose()?,
+        application: only
+            .filter(|workload| workload.application())
+            .map(|workload| application::measure::<E>(workload, samples, warmup_batches))
+            .transpose()?,
+        worker_pool: (only == Some(Workload::WorkerPool))
+            .then(|| soak::compare::<E>(&options))
             .transpose()?,
     };
     if json {
@@ -358,6 +416,12 @@ pub(crate) fn bench<E: Engine>(
         for profile in profiles {
             profile.print();
         }
+    }
+    if let Some(application) = report.application {
+        application.print();
+    }
+    if let Some(pool) = report.worker_pool {
+        pool.print();
     }
     Ok(())
 }

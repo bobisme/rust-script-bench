@@ -199,7 +199,7 @@ impl Engine for WrenEngine {
             HostApi::Ledger | HostApi::MeteredLedger => {
                 "    foreign static authorize(sender, proposed)\n    foreign static audit(index, balance)\n"
             }
-            HostApi::Gameplay => {
+            HostApi::Gameplay | HostApi::NativeHandles | HostApi::Reentrant => {
                 "    foreign static lookup(worker, field)\n    foreign static command(worker, command)\n"
             }
         };
@@ -238,6 +238,7 @@ impl Engine for WrenEngine {
                 wren::wrenSetSlotDouble(raw, 1, f64::from(input.n));
                 wren::wrenSetSlotNewList(raw, 2);
                 match &input.items {
+                    Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
                     Items::Integers(items) => {
                         for &item in items {
                             wren::wrenSetSlotDouble(raw, 3, f64::from(item));

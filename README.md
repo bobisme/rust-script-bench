@@ -92,6 +92,36 @@ Select these workloads explicitly. Outputs include p50, nearest-rank p99, and th
 - **Entity query.** Compare marshaling a full 10,000-entity snapshot, a prefiltered 121-entity batch, and 121 entity IDs with on-demand host lookups. Every mode emits the same 61 commands in the same order. Candidate selection and fixture construction happen before timing. The boundary timing includes input conversion, lookups, and command emission.
 - **Suspend and resume.** Submit 1, 256, or 4,096 path requests and deliver deterministic mock completions out of order. The host also cancels jobs and delivers a late completion after each cancellation or successful completion. The oracle checks every request and command. All adapters support explicit Rust-owned state. Lua 5.4, LuaJIT, QuickJS, and Wren add native coroutines, generators, or fibers. The report includes completion latency and sampled RSS growth per pending job on the first fill.
 
+### Application replays and embedding patterns
+
+Select these workloads explicitly. Each replay checks ordered results or host effects against Rust. JSON reports timings under `application.profiles` and the matched pool report under `worker_pool`. Latency distributions use nanoseconds and report p50, nearest-rank p99, maximum, and sample count. `size` identifies the scale of the fixture in each row.
+
+```sh
+./script-bench all bench --workload mod-dispatch --samples 3 --json
+./script-bench all bench --workload stream-alerts --samples 3 --json
+./script-bench all bench --workload packed-chunk --samples 8 --json
+./script-bench all bench --workload worker-pool --soak-workers 1,2,4,8 --soak-seconds 2 --soak-rate 1000 --json
+./script-bench all bench --workload handle-lifetime --samples 3 --json
+./script-bench all bench --workload tenant-cache --samples 3 --json
+./script-bench all bench --workload policy-eval --samples 3 --json
+./script-bench all bench --workload nested-callbacks --samples 32 --json
+./script-bench all bench --workload text-diagnostics --samples 3 --json
+./script-bench all bench --workload job-selection --samples 3 --json
+```
+
+| Workload | Fixture and reported cost |
+| --- | --- |
+| `mod-dispatch` | Route the same 256 gameplay ticks through 1, 8, or 32 loaded handlers. Compare broadcasting with filtering subscriptions in Rust. Tick timing includes routing, conversion, script calls, and command application. A separate failure tick discards one handler's staged commands after it returns a rejection status and checks the exact effects of the other handlers. |
+| `stream-alerts` | Replay bursts for 128 or 4,096 possible device keys. Count distinct error events in rolling event-time windows, alert on threshold crossings, and expire idle keys. Separate ingest latency from watermark latency. Compare Rust-owned storage accessed through host functions with guest-owned storage in Lua 5.4, LuaJIT, and QuickJS. |
+| `packed-chunk` | Scan 4, 64, or 256 KiB of tiles in identical 4 KiB pages and emit ordered sparse edits. All adapters accept expanded integers. Lua 5.4 and LuaJIT also accept a copied binary string or a read-only Rust buffer wrapped in userdata. The host prepares page data before timing. Bytes marshaled count the logical payload passed by value, before runtime representation and additional allocations. |
+| `worker-pool` | Replay the same gameplay and telemetry arrival schedule in one child process per VM and in one thread per VM. The threaded run measures one process's RSS, and the process pool sums RSS across its VM children. The current Chez and Guile adapters report the thread mode as unsupported. |
+| `handle-lifetime` | Keep old entity references while Rust recycles slots in a 64- or 1,024-slot arena. Verify every accepted update and every rejected stale reference. Tagged IDs travel with each call. Lua 5.4 and LuaJIT also keep native host wrappers in the guest and report wrapper counts before and after VM teardown. RSS is sampled in the adapter process. |
+| `tenant-cache` | Route 256 freight requests across a namespace of 256 tenant policies with skewed traffic and version changes. Keep 8 or 32 loaded policies in a least-recently-used cache with one persistent child process per slot. Report lookup-to-reply latency for hits, misses, and first requests after a revision. Worker preparation and evaluation timings exclude IPC. Stak uses a separate prepared-bytecode mode that compiles one policy template, then binds each tenant and revision when loading the worker VM. |
+| `policy-eval` | Resolve ordered freight access rules for 32 requests over 128, 1,024, or 4,096 rules. Check both the decision and winning rule. Compare a full scan with a Rust index on action and resource that preserves wildcard and first-match semantics. Both modes pass candidates in pages of up to 256 rules and stop at the first match. Include per-request candidate assembly and conversion. |
+| `nested-callbacks` | Replay nested editor-style hooks and check forward and unwind order after successful and rejected calls. The portable mode defers the next guest call to Rust. Lua 5.4 and LuaJIT also re-enter the same guest VM synchronously. The fixture uses recoverable status codes and times dispatch, rejection, and subsequent recovery separately. |
+| `text-diagnostics` | Replay edits in 128- or 1,024-line configuration documents. Compare full validation with validating dirty lines and reconciling cached diagnostics. Check exact line-relative UTF-8 byte spans and the removal of stale diagnostics. |
+| `job-selection` | Give 32 or 256 workers 24 ticks to pick jobs using urgency and travel cost. Rust owns reservations and cooldowns. The oracle checks every selection and deterministic tie-break. Tick timing includes candidate construction, script calls, and reservation updates. |
+
 ## Dependency footprint
 
 ```sh
@@ -114,6 +144,27 @@ The footprint command uses Python 3 and Linux's `ldd`. It resolves the locked Ca
 Keep the columns separate when comparing integration cost. Archive bytes describe downloads, while executable and runtime files describe deployment. The library totals describe files present on this machine and do not measure memory use.
 
 ## Benchmark results
+
+### Application replay results
+
+The December 7 UTC replay run used locked release builds on an AMD Ryzen Threadripper 9970X with Rust 1.100.0. The single-thread workloads ran on logical CPU 17. The pool comparisons used CPUs 0–7 and offered 1,000 requests per second for one second at each of 1, 2, 4, and 8 workers, separately for gameplay and telemetry. [Run settings](benchmarks/20261207T042624Z/metadata.json), [all 120 timing reports](benchmarks/20261207T042624Z/performance.jsonl)
+
+| Workload and fixture | Adapter | Measured comparison |
+| --- | --- | --- |
+| Mod dispatch, 32 handlers | Starlark | Tick p99 fell from 140.15 µs broadcasting to 50.49 µs with host filtering. The fixture marshaled 75% fewer events. |
+| Stream alerts, 4,096 possible keys | QuickJS | Ingest p99 was 1.50 ms with Rust state and 1.20 ms with guest state. Watermark p99 was 0.84 ms with Rust state and 2.29 ms with guest state. |
+| Packed chunks, 256 KiB | LuaJIT | Median chunk time was 999 µs for expanded integers, 221 µs for copied binary strings, and 10.09 ms for the read-only host buffer. The host buffer uses one foreign method call per byte. All modes made the same 918 edits. |
+| Worker pool, four telemetry VMs | QuickJS and LuaJIT | From processes to threads, QuickJS p99 went from 290 to 265 µs and peak sampled RSS from 24.33 to 7.43 MiB. LuaJIT p99 went from 235 to 284 µs and RSS from 23.65 to 7.48 MiB. Both completed all offered requests in both modes. |
+| Handle lifetime, 1,024 slots | Lua 5.4 | Median tick time was 40.21 µs with tagged IDs and 20.85 µs with native objects. Native wrappers fell from 256 to zero at VM teardown. |
+| Tenant cache, 32 slots | QuickJS | Request medians were 8.01 µs for hits, 157.65 µs for misses, and 134.47 µs for the first request after revision. These include IPC. |
+| Ordered policy, 4,096 rules | Starlark | Median decision time was 1,049.20 µs for the full scan and 2.90 µs with the Rust index. Both modes checked the same winning rules. |
+| Nested callbacks, depth 12 | Lua 5.4 | Median dispatch was 7.53 µs with deferred calls and 5.00 µs with native reentry. Both modes checked rejection and recovery. |
+| Text diagnostics, 1,024 lines | Starlark | Median edit batch time was 217.69 µs for whole-document validation and 1.30 µs for dirty-line validation. |
+| Job selection, 256 workers | Chez and Bob's Scheme | Median tick time was 40.54 µs for Chez and 77.61 µs for Bob's Scheme on the same reservation trace. |
+
+Stak's tenant-cache profile took 2.50 seconds to compile the shared template once. Its 32-slot median worker preparation time after that was 88.65 µs, including VM initialization and binding the tenant and revision.
+
+### Previous application and embedding results
 
 The December 6–7 UTC application and embedding runs cover all 12 adapters. The latency runs used locked release builds on logical CPU 17 of an AMD Ryzen Threadripper 9970X with Rust 1.100.0. The matched VM pool run used logical CPUs 0–7. The archived settings include the sample counts, engine order, and adapter binary hashes.
 
@@ -237,8 +288,11 @@ The newer tasks were validated with reference submissions and deliberate failure
 | [Worker departure](benchmarks/20261206T234640Z/reference-scores.jsonl) | 12 | 372/372 | 24/372 | — |
 | [Snapshot migration](benchmarks/20261207T001602Z/snapshot-migration-scores.jsonl) | 12 | 372/372 | 120/372 | — |
 | [Package API migration](benchmarks/20261207T004155Z/package-api-migration-scores.jsonl) | 3 | 93/93 | 0/93 | 0/93 |
+| [Stream alerts](benchmarks/20261207T042624Z/stream-alerts-scores.jsonl) | 12 | 372/372 | — | — |
 
 The package API inlining control returns the expected prices and fails the check that both consumers exercise the shared dependency.
+
+The stream-alert reference passed 48 public and 324 held-back checks across the 12 adapters. On Lua 5.4, a submission that suppressed alerts passed 4/27 held-back cases, one that accepted events at the current watermark passed 2/27, and one that skipped empty-key eviction passed 2/27.
 
 #### Agent first attempts
 
@@ -384,6 +438,7 @@ When updating results, refresh the tables and link the matching raw records. Kee
 ./script-bench lua-engines prompt worker-departure
 ./script-bench scheme-engines prompt snapshot-migration
 ./script-bench lua-engines prompt package-api-migration
+./script-bench scheme-engines prompt stream-alerts
 
 ./script-bench lua score moving-window submission.lua --public
 ./script-bench lua score moving-window submission.lua --json
@@ -396,6 +451,7 @@ When updating results, refresh the tables and link the matching raw records. Kee
 ./script-bench lua-engines score worker-departure workloads/lua/gameplay-tick.lua --json
 ./script-bench scheme-engines score snapshot-migration workloads/scheme/snapshot-migration.scm --json
 ./script-bench starlark score package-api-migration workloads/starlark/package-api-migration.json --json
+./script-bench lua-engines score stream-alerts workloads/lua/stream-alerts.lua --json
 ```
 
 | Task | What is checked |
@@ -407,6 +463,7 @@ When updating results, refresh the tables and link the matching raw records. Kee
 | `worker-departure` | Modify an existing tick handler. The grader checks each tick's ordered commands and final world state across idle ticks, duplicate departures, stale timers, and reassignment. |
 | `snapshot-migration` | Upgrade saved v1 worker records with a priority field and preserve v2 records. The grader checks complete nested text output, order, empty checkpoints, and preservation of existing priorities. |
 | `package-api-migration` | Update a freight pricing package for a new provider signature. On each three-request replay, the grader calls both consumers and the entry module independently and checks their prices and ordered calls. Submissions are JSON objects containing three named source modules. Available for Lua 5.4, LuaJIT, and Starlark. |
+| `stream-alerts` | Process a stream in arrival order using Rust-owned state. The grader checks alert order, retained events, and live key counts over repeated calls with out-of-order events, duplicate tokens, expiry, and threshold re-entry. |
 
 Each task has four public examples and 27 held-back cases with a fixed seed. Score reports distinguish script load failures, runtime failures, wrong results, incorrect callback traces, deadlines, and crashes. A run that produces a report exits successfully, and `all_passed` is the grading signal. The deadline defaults to three seconds per case and includes process launch and script load. Stak compiles each submission once in a separate worker with a 15-second deadline, then loads the compiled bytecode in a fresh process for each case. Workers inherit the host user's permissions, so run submissions you trust or use an externally isolated execution environment.
 
@@ -430,6 +487,7 @@ python3 tools/agent-trials.py benchmarks/terra-scheme-ledger --language scheme-e
 python3 tools/agent-trials.py benchmarks/worker-departure-run --task worker-departure --model gpt-6-luna --jobs 5
 python3 tools/agent-trials.py benchmarks/snapshot-migration-run --task snapshot-migration --model gpt-6-luna --jobs 5
 python3 tools/agent-trials.py benchmarks/package-migration-run --task package-api-migration --model gpt-6-luna --jobs 5
+python3 tools/agent-trials.py benchmarks/stream-alerts-run --task stream-alerts --model gpt-6-luna --jobs 5
 ```
 
 ## Embedding notes

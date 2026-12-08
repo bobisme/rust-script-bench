@@ -43,6 +43,7 @@ impl Engine for Adapter {
         let mut structured_calls = 0;
         run(&mut |input| {
             let output = match &input.items {
+                Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
                 Items::Integers(items) => {
                     let result = engine.call_i32_list(entry, input.n, items)?;
                     return Ok(Output::Integer(

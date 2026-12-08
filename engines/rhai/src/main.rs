@@ -62,6 +62,7 @@ impl Engine for RhaiEngine {
         run(&mut |input| {
             let integer = |&value| Dynamic::from_int(INT::from(value));
             let items: Array = match &input.items {
+                Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
                 Items::Integers(items) => items.iter().map(integer).collect(),
                 Items::Events(events) => events
                     .iter()

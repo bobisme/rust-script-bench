@@ -1,0 +1,14 @@
+pub fn run(n, items) {
+    let output = [];
+    for row in items {
+        let line = row[1];
+        if line == "" || line.starts_with("#") { continue; }
+        let valid = if let Some((key, value)) = line.split_once("=") {
+            key != "" && value != "" && !key.contains(" ") && !key.contains("\t")
+        } else { false };
+        if !valid {
+            output.push([row[0], "0", row[2], "invalid-assignment"]);
+        }
+    }
+    output
+}

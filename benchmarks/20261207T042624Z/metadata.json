@@ -1,0 +1,258 @@
+{
+  "started": "2026-12-07T04:26:24.511837+00:00",
+  "base_commit": "29fb7fbe4ef881acd5f635b00e75b1b228528c9d",
+  "build": "release, locked, local changes",
+  "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+  "cpu_model": "AMD Ryzen Threadripper 9970X 32-Cores",
+  "plans": [
+    {
+      "workload": "mod-dispatch",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "stream-alerts",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "packed-chunk",
+      "samples": 12,
+      "warmup_batches": 4,
+      "order": [
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "handle-lifetime",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "tenant-cache",
+      "samples": 2,
+      "warmup_batches": 1,
+      "order": [
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "policy-eval",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "nested-callbacks",
+      "samples": 32,
+      "warmup_batches": 4,
+      "order": [
+        "bobs-scheme",
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "text-diagnostics",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "starlark",
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "job-selection",
+      "samples": 3,
+      "warmup_batches": 1,
+      "order": [
+        "wren",
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark"
+      ],
+      "cpu_affinity": [
+        17
+      ]
+    },
+    {
+      "workload": "worker-pool",
+      "samples": 1,
+      "warmup_batches": 0,
+      "order": [
+        "quickjs",
+        "rhai",
+        "rune",
+        "lua",
+        "luajit",
+        "steel",
+        "guile",
+        "chez",
+        "stak",
+        "bobs-scheme",
+        "starlark",
+        "wren"
+      ],
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "extra_args": [
+        "--soak-workers",
+        "1,2,4,8",
+        "--soak-rate",
+        "1000",
+        "--soak-seconds",
+        "1"
+      ]
+    }
+  ],
+  "adapter_sha256": {
+    "lua": "ee3bddb9ae355b2521026999c2bf1b2fc864788a4a0b04d48889cf105de6cf19",
+    "luajit": "6e8ddd931c5695d598f38184111574a6e52896265a38f09e4baec14e27c5e179",
+    "steel": "193307626b055901ec5dd1bab2873b8c6ed6dad18a727a0b1384f9aa3f5d37cc",
+    "guile": "c704fe020013723b4fb08afd16c861d37aa952dc1dfa71c2b14b68c265b119c6",
+    "chez": "ea1494f50ed3da38fd7a6f3f10eaf1f6cf16727e282c39fc10f22429464c3b30",
+    "stak": "c7438bc6872e0a7dd00f38a4e60f2845f14faa198359edd7e4dc3d8d838a7905",
+    "bobs-scheme": "7302a0712d5874114beedce79b5d5a5a7a4fe5f4ebedf26f80afabb29e2e7bf0",
+    "starlark": "d4af80ba63e4f45498ccceb0e02b37af1e696d3c50afa36f18b8eccb116ec582",
+    "wren": "2e93875227ace738d9fc660abf76fcdcdb428743734f94ed5151453b49417e3a",
+    "quickjs": "f09c554da80e33358e293837c26ea1e06f29e6608d821ff4db81173fa58da8de",
+    "rhai": "43ff643e89c5ae258ee0868e935d86e1bf7a270bb635da1d7e42981df3c4901a",
+    "rune": "ae2eae11191c0b8b1b76d532e362785d0fac33b1191da1d482cfad6073b61827"
+  }
+}

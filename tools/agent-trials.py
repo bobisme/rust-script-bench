@@ -18,7 +18,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 TASKS = ("inventory", "moving-window", "host-filter")
-AVAILABLE_TASKS = (*TASKS, "transfer-ledger", "worker-departure", "snapshot-migration", "package-api-migration")
+AVAILABLE_TASKS = (*TASKS, "transfer-ledger", "worker-departure", "snapshot-migration", "package-api-migration", "stream-alerts")
 PACKAGE_LANGUAGES = ("lua-engines", "starlark")
 ENGINES = {
     "scheme-engines": ("steel", "guile", "chez", "stak", "bobs-scheme"),

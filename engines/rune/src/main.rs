@@ -67,6 +67,7 @@ impl Engine for RuneEngine {
         vm.lookup_function(entry).context("missing run function")?;
         run(&mut |input| {
             let items = match &input.items {
+                Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
                 Items::Integers(items) => integers(items)?,
                 Items::Events(events) => {
                     let mut values = Vec::with_capacity(events.len())?;

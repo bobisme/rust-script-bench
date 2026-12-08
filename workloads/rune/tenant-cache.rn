@@ -1,0 +1,7 @@
+pub fn run(n, items) {
+    let tenant = __TENANT__;
+    let revision = __REVISION__;
+    let extra = items[1] - 8 - tenant % 13;
+    let excess = if extra > 0 { extra } else { 0 };
+    17 + tenant * 3 + items[0] * (4 + tenant % 5) + items[2] * 5 + excess * (3 + revision) + revision
+}

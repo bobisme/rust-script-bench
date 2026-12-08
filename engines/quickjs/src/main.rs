@@ -22,6 +22,9 @@ impl Engine for QuickJsEngine {
     const ENTRY: &'static str = "Define a global JavaScript function named run(n, items). The host passes items as a 0-based Array of numbers. Use integer-valued Number values.";
     const NATIVE_SUSPEND: Option<&'static str> =
         Some(include_str!("../../../workloads/quickjs/suspend-native.js"));
+    const NATIVE_STREAM: Option<&'static str> = Some(include_str!(
+        "../../../workloads/quickjs/stream-alerts-native.js"
+    ));
     const CALLBACK: &'static str = "host_step(item, index)";
 
     script_bench::workloads!("quickjs", "js");
@@ -113,6 +116,9 @@ impl Engine for QuickJsEngine {
                                 }
                                 items.set(index, record)?;
                             }
+                        }
+                        Items::Bytes { .. } => {
+                            return Err(Exception::throw_type(&ctx, "no byte-buffer binding"));
                         }
                     }
                     if let Some(meter) = &meter {

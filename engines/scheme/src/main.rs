@@ -124,6 +124,7 @@ impl Engine for SchemeEngine {
                 SteelVal::ListV(items.iter().copied().map(SteelVal::from).collect())
             };
             let items = match &input.items {
+                Items::Bytes { .. } => anyhow::bail!("no byte-buffer binding"),
                 Items::Integers(items) => list(items),
                 Items::Events(events) => {
                     SteelVal::ListV(events.iter().map(|event| list(event)).collect())

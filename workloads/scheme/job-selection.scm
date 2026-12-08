@@ -1,0 +1,10 @@
+(define (run n items)
+  (let loop ((rest items) (selected 0) (best -1000000))
+    (if (null? rest)
+        selected
+        (let* ((row (car rest))
+               (id (car row))
+               (score (- (* 4 (cadr row)) (car (cddr row)))))
+          (if (or (> score best) (and (= score best) (< id selected)))
+              (loop (cdr rest) id score)
+              (loop (cdr rest) selected best))))))

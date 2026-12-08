@@ -22,20 +22,21 @@ pub(crate) enum Task {
     WorkerDeparture,
     SnapshotMigration,
     PackageApiMigration,
+    StreamAlerts,
 }
 
 impl Task {
     fn host(self) -> HostApi {
         match self {
             Self::TransferLedger => HostApi::Ledger,
-            Self::WorkerDeparture => HostApi::Gameplay,
+            Self::WorkerDeparture | Self::StreamAlerts => HostApi::Gameplay,
             _ => HostApi::Basic,
         }
     }
 
     fn description(self) -> &'static str {
         match self {
-            Self::WorkerDeparture | Self::SnapshotMigration | Self::PackageApiMigration => unreachable!("maintenance has its own prompt"),
+            Self::WorkerDeparture | Self::SnapshotMigration | Self::PackageApiMigration | Self::StreamAlerts => unreachable!("task has its own prompt"),
             Self::Inventory => "n is the capacity of an initially empty inventory. Read items in order as signed stock adjustments.
 Skip zero adjustments. Accept a nonzero adjustment only if the resulting stock is in [0, n].
 Rejected adjustments leave the stock alone. Return 101 * final stock + number accepted.
@@ -93,7 +94,8 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
                 Self::TransferLedger
                 | Self::WorkerDeparture
                 | Self::SnapshotMigration
-                | Self::PackageApiMigration,
+                | Self::PackageApiMigration
+                | Self::StreamAlerts,
                 _,
             ) => {
                 unreachable!()
@@ -130,7 +132,8 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
                 Self::TransferLedger
                 | Self::WorkerDeparture
                 | Self::SnapshotMigration
-                | Self::PackageApiMigration => {
+                | Self::PackageApiMigration
+                | Self::StreamAlerts => {
                     unreachable!()
                 }
             };
@@ -186,7 +189,8 @@ n is in [1, 8], both account IDs are valid, and there are at most 100 events.",
             Self::TransferLedger
             | Self::WorkerDeparture
             | Self::SnapshotMigration
-            | Self::PackageApiMigration => {
+            | Self::PackageApiMigration
+            | Self::StreamAlerts => {
                 unreachable!()
             }
         }
@@ -303,6 +307,10 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
         migration_prompt::<E>(&target, entry);
         return Ok(());
     }
+    if matches!(task, Task::StreamAlerts) {
+        stream_prompt::<E>(&target, &event_entry(entry));
+        return Ok(());
+    }
     let mut description = task.description().replace("HOST(item, index)", E::CALLBACK);
     let entry = if matches!(task, Task::TransferLedger) {
         let (authorize, audit) = match E::NAME {
@@ -341,7 +349,7 @@ pub(crate) fn prompt<E: Engine>(task: Task, portable: bool) -> Result<()> {
         match input.items {
             Items::Integers(items) => println!("n = {}, items = {items:?} -> {expected}", input.n),
             Items::Events(events) => println!("n = {}, items = {events:?} -> {expected}", input.n),
-            Items::TextRows(_) | Items::FloatRows(_) => unreachable!(),
+            Items::TextRows(_) | Items::FloatRows(_) | Items::Bytes { .. } => unreachable!(),
         }
     }
     Ok(())
@@ -359,6 +367,45 @@ fn event_entry(entry: &str) -> String {
             "table of integers",
             "table of dense 1-based three-integer tables",
         )
+}
+
+fn stream_prompt<E: Engine>(target: &str, entry: &str) {
+    let (lookup, command) = match E::NAME {
+        "Scheme" => ("(host-lookup id field)", "(host-command id value)"),
+        "Wren" => ("Host.lookup(id, field)", "Host.command(id, value)"),
+        _ => ("host_lookup(id, field)", "host_command(id, value)"),
+    };
+    println!("Write one self-contained {target}. Return only the source code.
+
+{entry}
+n is the positive width of an event-time window. A sequence of batches calls the same procedure on the same stream.
+Each record is [device, timestamp, token]. Device IDs and timestamps are nonnegative and tokens are in 0..65535.
+Device -1 is a watermark record with its new time in the second field. Watermarks never go backward.
+Within a batch, process records in order. The initial watermark is -1.
+
+An error event is late when its time is at or below the current watermark. Drop late events
+and repeated tokens for the same device while their original event is retained. Keep future
+events. On each watermark W, expire events with time <= W - n. For each device in ascending
+ID order, count events in (W - n, W]. A device is hot when that count is at least 3.
+Emit one alert when it changes from cold to hot, then store the new hot flag.
+Remove empty devices after the watermark. Return the number of retained devices after the batch.
+
+Use the host store. In the following API, LOOKUP means {lookup} and COMMAND means {command}.
+- LOOKUP(0, -1) gets the current watermark.
+- LOOKUP(device, -100 - token) is 1 if the token is retained, 0 otherwise.
+- COMMAND(-3 - device, 2 + 65536 * time + token) stores an accepted event.
+- COMMAND(-1, W) advances the watermark, expires old events, and snapshots the sorted device IDs.
+- LOOKUP(0, -6) returns the device count. During watermark processing, LOOKUP(index, -4)
+  returns the device at the zero-based index of the snapshot.
+- LOOKUP(device, -2) gives its visible window count. LOOKUP(device, -3) gives its old hot flag.
+- COMMAND(device, W) emits an alert. COMMAND(-3 - device, flag) stores the new hot flag, 0 or 1.
+- COMMAND(-2, 0) drops empty devices after you update the flags.
+
+Do not call the host during script loading. Use no I/O or external dependencies.
+Each example starts with an empty host store.");
+    for replay in crate::stream::agent_cases(true) {
+        print!("\n{}", replay.examples());
+    }
 }
 
 fn maintenance_prompt<E: Engine>(target: &str, entry: &str) -> Result<()> {
@@ -499,12 +546,12 @@ pub(crate) fn score<E: Engine>(
             .arg(&bytecode)
             .arg(&output)
             .arg("--host")
-            .arg(match task.host() {
-                HostApi::Basic => "basic",
-                HostApi::Ledger => "ledger",
-                HostApi::MeteredLedger => unreachable!("grading uses no meter"),
-                HostApi::Gameplay => "gameplay",
-            });
+            .arg(
+                task.host()
+                    .to_possible_value()
+                    .expect("visible host API")
+                    .get_name(),
+            );
         let outcome = run_worker(command, &output, timeout)?;
         (
             bytecode,
@@ -522,6 +569,7 @@ pub(crate) fn score<E: Engine>(
         Task::WorkerDeparture => gameplay::agent_cases(public).len(),
         Task::SnapshotMigration => crate::scenarios::migration_cases(public).len(),
         Task::PackageApiMigration => packages::migration_cases(public).len(),
+        Task::StreamAlerts => crate::stream::agent_cases(public).len(),
         _ => task.cases(public).len(),
     };
     let mut results = Vec::with_capacity(total);
@@ -640,6 +688,25 @@ pub(crate) fn score_case<E: Engine>(
     case: usize,
     public: bool,
 ) -> Result<()> {
+    if matches!(task, Task::StreamAlerts) {
+        let cases = crate::stream::agent_cases(public);
+        let replay = cases.get(case).context("unknown stream case")?;
+        gameplay::reset_command_trace(0);
+        let verdict = evaluate::<E>(script, task.host(), |call| {
+            Ok(
+                match gameplay::check_commands(&[]).and_then(|()| replay.grade(call)) {
+                    Ok(()) => Outcome::Pass,
+                    Err(error) => Outcome::WrongAnswer(if public {
+                        format!("{error:#}")
+                    } else {
+                        "stream alerts, live keys, or retained state differ from oracle".into()
+                    }),
+                },
+            )
+        })?;
+        fs::write(output, serde_json::to_vec(&verdict)?)?;
+        return Ok(());
+    }
     if matches!(task, Task::PackageApiMigration) {
         let cases = packages::migration_cases(public);
         let input = *cases.get(case).context("unknown package case")?;

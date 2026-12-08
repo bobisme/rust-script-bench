@@ -1,0 +1,12 @@
+(define (match-fields rule request)
+  (or (null? request)
+      (and (or (string=? (car rule) "*") (string=? (car rule) (car request)))
+           (match-fields (cdr rule) (cdr request)))))
+
+(define (run n items)
+  (let ((request (car items)))
+    (let loop ((rules (cdr items)))
+      (cond ((null? rules) (list (list "deny" "default")))
+            ((match-fields (car rules) request)
+             (list (list-tail (car rules) 4)))
+            (else (loop (cdr rules)))))))

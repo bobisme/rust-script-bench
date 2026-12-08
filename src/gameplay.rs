@@ -35,6 +35,11 @@ thread_local! {
 }
 
 pub fn host_lookup(worker: i32, field: i32) -> i32 {
+    if field < 0
+        && let Some(value) = crate::application::lookup(worker, field)
+    {
+        return value;
+    }
     WORLD.with_borrow(|world| match (world.workers.get(worker as usize), field) {
         (Some(worker), 0) => worker.pending,
         _ => crate::query::lookup(worker, field),
@@ -42,6 +47,9 @@ pub fn host_lookup(worker: i32, field: i32) -> i32 {
 }
 
 pub fn host_command(worker: i32, command: i32) -> i32 {
+    if worker < 0 && crate::application::command(worker, command) {
+        return 0;
+    }
     WORLD.with_borrow_mut(|world| {
         if world.commands.len() == world.command_limit {
             world.overflow = true;
@@ -86,6 +94,13 @@ pub(crate) fn check_commands(expected: &[Command]) -> Result<()> {
             "host commands differ from oracle"
         );
         Ok(())
+    })
+}
+
+pub(crate) fn staged_commands() -> Result<Vec<Command>> {
+    WORLD.with_borrow(|world| {
+        ensure!(!world.overflow, "host command trace overflowed");
+        Ok(world.commands.clone())
     })
 }
 
@@ -313,6 +328,17 @@ fn generated(workers: usize, ticks: usize, seed: u32) -> Replay {
 
 pub(crate) fn soak_replay() -> Replay {
     generated(16, 16, 0xa43d_cd82)
+}
+
+pub(crate) fn mod_events() -> Vec<Vec<Event>> {
+    generated(64, 256, 0xa43d_cd82)
+        .ticks
+        .into_iter()
+        .map(|tick| match tick.batch.items {
+            Items::Events(events) => events,
+            _ => unreachable!(),
+        })
+        .collect()
 }
 
 pub(crate) fn departure_starter<E: Engine>() -> Result<String> {

@@ -1,13 +1,37 @@
 use crate::{ADAPTER_ID, RUNTIME};
 use anyhow::{Context, Result, anyhow, bail};
-use mlua::{ChunkMode, Function, HookTriggers, Lua, LuaOptions, StdLib, Table, Value, VmState};
-use script_bench::{
-    Engine, HostApi, Items, LoadedPackage, Output, PackageFiles, ScriptCall, host_audit,
-    host_authorize, host_command, host_lookup, host_step, integer_result,
+use mlua::{
+    ChunkMode, Function, HookTriggers, Lua, LuaOptions, StdLib, Table, UserData, UserDataMethods,
+    Value, VmState,
 };
-use std::{cell::Cell, collections::BTreeMap, rc::Rc};
+use script_bench::{
+    Engine, HostApi, Items, LoadedPackage, NativeEntityHandle, Output, PackageFiles, ScriptCall,
+    host_audit, host_authorize, host_command, host_lookup, host_step, integer_result,
+};
+use std::{cell::Cell, collections::BTreeMap, rc::Rc, sync::Arc};
 
 pub(crate) struct LuaEngine;
+
+struct ReadOnlyBytes(Arc<[u8]>);
+
+impl UserData for ReadOnlyBytes {
+    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_meta_method(mlua::MetaMethod::Len, |_, bytes, ()| Ok(bytes.0.len()));
+        methods.add_method("byte", |_, bytes, index: usize| {
+            Ok(index
+                .checked_sub(1)
+                .and_then(|index| bytes.0.get(index).copied()))
+        });
+    }
+}
+
+struct EntityHandle(NativeEntityHandle);
+
+impl UserData for EntityHandle {
+    fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
+        methods.add_method("update", |_, handle, ()| Ok(handle.0.update()));
+    }
+}
 
 fn read_integer(value: Value) -> Result<i32> {
     match value {
@@ -31,6 +55,18 @@ impl Engine for LuaEngine {
         Some(include_str!("../../../workloads/lua/suspend-native.lua"));
     const HAS_PACKAGES: bool = true;
     const PREPARED_REINITIALIZES: bool = true;
+    const NATIVE_PACKED_SOURCE: Option<&'static str> = Some(include_str!(
+        "../../../workloads/lua/packed-chunk-native.lua"
+    ));
+    const NATIVE_STREAM: Option<&'static str> = Some(include_str!(
+        "../../../workloads/lua/stream-alerts-native.lua"
+    ));
+    const NATIVE_HANDLES: Option<&'static str> = Some(include_str!(
+        "../../../workloads/lua/handle-lifetime-native.lua"
+    ));
+    const NATIVE_NESTED: Option<&'static str> = Some(include_str!(
+        "../../../workloads/lua/nested-callbacks-native.lua"
+    ));
     const CALLBACK: &'static str = "host_step(item, index)";
 
     script_bench::workloads!("lua", "lua");
@@ -82,9 +118,20 @@ impl Engine for LuaEngine {
             register("host_authorize", host_authorize).map_err(|error| anyhow!("{error}"))?;
             register("host_audit", host_audit).map_err(|error| anyhow!("{error}"))?;
         }
-        if host == HostApi::Gameplay {
+        if host.has_gameplay() {
             register("host_lookup", host_lookup).map_err(|error| anyhow!("{error}"))?;
             register("host_command", host_command).map_err(|error| anyhow!("{error}"))?;
+        }
+        if host == HostApi::NativeHandles {
+            lua.globals()
+                .set(
+                    "host_make_handle",
+                    lua.create_function(|_, token: i32| {
+                        Ok(EntityHandle(NativeEntityHandle::new(token)))
+                    })
+                    .map_err(|error| anyhow!("{error}"))?,
+                )
+                .map_err(|error| anyhow!("{error}"))?;
         }
         lua.load(source)
             .set_name("submission.lua")
@@ -94,6 +141,17 @@ impl Engine for LuaEngine {
             .globals()
             .get("run")
             .map_err(|error| anyhow!("{error}"))?;
+        if host == HostApi::Reentrant {
+            let nested = entry.clone();
+            let reenter = lua
+                .create_function(move |lua, (depth, failure): (i32, i32)| {
+                    nested.call::<Value>((depth, lua.create_sequence_from([failure])?))
+                })
+                .map_err(|error| anyhow!("{error}"))?;
+            lua.globals()
+                .set("host_reenter", reenter)
+                .map_err(|error| anyhow!("{error}"))?;
+        }
         run(&mut |input| {
             let build =
                 |len, row: &mut dyn FnMut(usize) -> mlua::Result<Table>| -> mlua::Result<Table> {
@@ -104,16 +162,29 @@ impl Engine for LuaEngine {
                     Ok(records)
                 };
             let items = match &input.items {
-                Items::Integers(items) => lua.create_sequence_from(items.iter().copied()),
+                Items::Integers(items) => lua
+                    .create_sequence_from(items.iter().copied())
+                    .map(Value::Table),
                 Items::Events(rows) => {
-                    build(rows.len(), &mut |i| lua.create_sequence_from(rows[i]))
+                    build(rows.len(), &mut |i| lua.create_sequence_from(rows[i])).map(Value::Table)
                 }
                 Items::TextRows(rows) => build(rows.len(), &mut |i| {
                     lua.create_sequence_from(rows[i].iter().map(String::as_str))
-                }),
+                })
+                .map(Value::Table),
                 Items::FloatRows(rows) => {
-                    build(rows.len(), &mut |i| lua.create_sequence_from(rows[i]))
+                    build(rows.len(), &mut |i| lua.create_sequence_from(rows[i])).map(Value::Table)
                 }
+                Items::Bytes {
+                    data,
+                    borrowed: false,
+                } => lua.create_string(&**data).map(Value::String),
+                Items::Bytes {
+                    data,
+                    borrowed: true,
+                } => lua
+                    .create_userdata(ReadOnlyBytes(Arc::clone(data)))
+                    .map(Value::UserData),
             }
             .map_err(|error| anyhow!("{error}"))?;
             if let Some(meter) = &meter {
